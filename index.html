@@ -6,7 +6,7 @@
 <title>Maximus Turbo Entregas</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{width:100%;height:100%;overflow:hidden;background:#1a0f2e;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#1a0f2e;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   #game{position:fixed;inset:0;display:block}
   .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;text-align:center;padding:20px;overflow-y:auto;background:radial-gradient(ellipse at 50% 65%,rgba(0,0,0,0) 0%,rgba(10,4,24,.55) 100%)}
   .hidden{display:none!important}
@@ -25,19 +25,75 @@
   #hudTime{top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);font-weight:900;font-size:20px;min-width:64px;text-align:center}
   #hudTime.low{color:#ff4d4d;animation:pulse .5s infinite alternate}
   @keyframes pulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.12)}}
-  #hudZone{display:none}
-  #hudStars{display:none}
   #policeBarWrap{position:absolute;top:calc(env(safe-area-inset-top,0px) + 52px);right:70px;width:130px;height:10px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35);border-radius:6px;overflow:hidden}
   #policeBar{height:100%;width:100%;background:linear-gradient(90deg,#ff2e2e,#2e6bff);transition:width .15s}
   #policeLabel{position:absolute;top:calc(env(safe-area-inset-top,0px) + 64px);right:70px;width:130px;text-align:center;color:#fff;font-size:10px;font-weight:800;letter-spacing:1px;text-shadow:0 1px 4px #000}
   .roundbtn{position:fixed;z-index:30;width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(12,6,26,.62);color:#fff;font-size:23px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
   .roundbtn:active{background:rgba(249,115,22,.85)}
   #btnMute{top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;font-size:20px}
+  #btnMusic{top:calc(env(safe-area-inset-top,0px) + 62px);left:10px;font-size:18px}
+  #btnMusic.off{opacity:.45}
+  #btnMusic.invite{animation:musicInvite .7s ease-in-out infinite alternate;border-color:#ffb703}
+  @keyframes musicInvite{from{transform:scale(1);box-shadow:0 0 0 0 rgba(255,183,3,.0)}to{transform:scale(1.18);box-shadow:0 0 0 9px rgba(255,183,3,.28),0 0 24px rgba(255,183,3,.8)}}
+  /* Pedido em destaque (Sales): na 1ª tela fica ABAIXO do JOGAR,
+     pulsando dentro do menu; nas outras telas (escolha/retorno/caixa)
+     segue fixo no topo; some na corrida pra não poluir nem distrair */
+  #orderTop{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);z-index:32;background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;text-decoration:none;border:2px solid rgba(255,255,255,.65);border-bottom:5px solid #14532d;border-radius:999px;padding:11px 22px;font-size:min(4.6vw,19px);font-weight:900;white-space:nowrap;animation:orderPulse 1s ease-in-out infinite alternate}
+  #orderTop.locked{opacity:.55;pointer-events:none;animation:none}
+  @keyframes orderPulse{from{transform:translateX(-50%) scale(1);box-shadow:0 6px 18px rgba(34,197,94,.35)}to{transform:translateX(-50%) scale(1.07);box-shadow:0 10px 34px rgba(34,197,94,.85),0 0 0 8px rgba(34,197,94,.22)}}
+  #gameover .orderbtn{display:none!important}
+  #menu .orderbtn{animation:orderPulseInline 1s ease-in-out infinite alternate}
+  @keyframes orderPulseInline{from{transform:scale(1);box-shadow:0 6px 18px rgba(34,197,94,.35)}to{transform:scale(1.07);box-shadow:0 10px 34px rgba(34,197,94,.85),0 0 0 8px rgba(34,197,94,.22)}}
+  /* faixa de chegada: fim de turno anunciado, nada de acabar do nada */
+  #finishBanner{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,.08) 0%,rgba(10,4,24,.45) 100%)}
+  #finishBanner .fbText{color:#fff;font-weight:900;font-style:italic;font-size:min(11vw,54px);text-shadow:0 3px 0 #9a3412,0 10px 28px rgba(0,0,0,.7);animation:finishZoom 1.5s ease-out forwards;text-align:center;padding:0 16px}
+  #finishBanner .fbSub{color:#ffd60a;font-weight:900;font-size:min(5vw,22px);text-shadow:0 2px 10px #000;margin-top:8px}
+  @keyframes finishZoom{0%{opacity:0;transform:scale(.55)}22%{opacity:1;transform:scale(1.1)}38%{transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:scale(1.04)}}
+  /* anúncio da entrega (Sales, correção 22:44): NÃO é placa azul —
+     é a própria tela do celular lateral que cresce pro centro como
+     app de entrega de verdade, fica pra leitura e encolhe de volta
+     pro canto, voltando a ser o minimapa. */
+  #phone{will-change:transform}
+  #phone .bigOnly{display:none}
+  #phone.big{max-height:calc(100dvh - 84px);overflow:hidden;z-index:34;width:min(84vw,350px);opacity:1;border-radius:36px;border-width:5px;padding:12px 14px 16px;background:linear-gradient(180deg,#111827,#0b1220);box-shadow:0 30px 70px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.3)}
+  #phone.big:before{width:96px;height:20px;border-radius:0 0 14px 14px;background:#030712;margin:-12px auto 6px}
+  #phone.big .bigOnly{display:block}
+  #phone.big #phoneStatusBar{display:flex}
+  #phoneStatusBar{display:flex;justify-content:space-between;color:#e5e7eb;font-size:12px;font-weight:800;padding:0 4px 6px}
+  #phone.big #phoneApp{font-size:15px}
+  #phoneNew{margin-top:8px;background:linear-gradient(180deg,#fff7ed,#ffedd5);color:#431407;border-radius:16px;padding:10px 12px;text-align:center;box-shadow:inset 0 0 0 2px rgba(249,115,22,.35)}
+  #phoneNewTitle{font-size:13px;font-weight:1000;letter-spacing:1.2px;color:#c2410c}
+  #phoneNewMain{font-size:min(7vw,27px);font-weight:1000;line-height:1.15;margin-top:2px}
+  #phoneNewSub{font-size:15px;font-weight:900;color:#7c2d12;margin-top:2px}
+  #phone.big #phoneStatus{font-size:19px;margin:8px 0 6px}
+  #phone.big #phoneMap{height:min(30dvh,215px);border-radius:16px}
+  #phone.big #phoneDest{font-size:18px;margin-top:8px;text-align:center}
+  #phone.big{pointer-events:none} /* clique fora do botão não trava nada */
+  #phoneAccept{margin-top:12px;width:100%;appearance:none;-webkit-appearance:none;border:0;border-bottom:5px solid #14532d;background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;font-family:inherit;font-size:19px;font-weight:1000;text-align:center;padding:13px;border-radius:999px;animation:orderPulseInline 1s ease-in-out infinite alternate;cursor:pointer;touch-action:manipulation}
+  #phone.big #phoneAccept{pointer-events:auto}
+  #phoneAccept:active{transform:translateY(2px);border-bottom-width:3px}
+  @media (max-height:720px){#phone.big #phoneMap{height:min(24dvh,170px)}#phone.big #phoneStatus{font-size:16px}#phoneAccept{padding:10px;font-size:17px}}
+  #phonePaused{margin-top:8px;text-align:center;color:#fde68a;font-size:13px;font-weight:900}
+  /* bairro (Sales 23:12): só a faixa verde menor, sem faixa de "chegando" */
+  #zoneBanner{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translateX(-50%);z-index:33;max-width:92vw;pointer-events:none;text-align:center;color:#fff;font-weight:900;font-size:min(4vw,19px);line-height:1.15;background:linear-gradient(180deg,#22c55e,#15803d);border:2px solid rgba(255,255,255,.85);border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.45);padding:7px 15px;animation:zoneSignIn .32s ease-out}
+  @keyframes zoneSignIn{0%{opacity:0;transform:translateX(-50%) translateY(-18px) scale(.9)}100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+  /* chegada final da rota: faixa verde menor, só no destino */
+  #arrivalBanner{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 178px);transform:translateX(-50%);z-index:33;max-width:96vw;pointer-events:none;text-align:center;color:#fff;font-weight:1000;font-size:min(5vw,24px);line-height:1.12;background:linear-gradient(180deg,#16a34a,#14532d);border:2px solid #fff;outline:4px solid #111827;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.5);padding:8px 16px;animation:zoneSignIn .32s ease-out;white-space:normal}
+  #arrivalBanner:before,#arrivalBanner:after{content:'';display:block;height:9px;margin:-2px -12px 7px;background:repeating-conic-gradient(#111827 0 25%,#fff 0 50%) 0 0/18px 18px;border-radius:5px}
+  #arrivalBanner:after{margin:7px -12px -2px}
+  @media (max-width:430px){#arrivalBanner{top:calc(env(safe-area-inset-top,0px) + 168px)}}
+  /* explosãozinha da entrega + nome do produto GRANDE (Sales) */
+  #productBurst{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);z-index:28;pointer-events:none;text-align:center;width:max-content;max-width:96vw}
+  #productBurst .pbText{color:#fff;font-weight:900;font-style:italic;font-size:min(10.5vw,52px);line-height:1.05;text-shadow:0 3px 0 #9a3412,0 0 26px rgba(255,183,3,.85),0 10px 28px rgba(0,0,0,.7);animation:burstZoom 1.25s ease-out forwards}
+  #productBurst .pbSpark{position:absolute;left:50%;top:50%;font-size:22px;animation:sparkFly .85s ease-out forwards}
+  @keyframes burstZoom{0%{opacity:0;transform:scale(.45) rotate(-3deg)}20%{opacity:1;transform:scale(1.14) rotate(1deg)}34%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:scale(1.05) translateY(-18px)}}
+  @keyframes sparkFly{0%{opacity:1;transform:translate(-50%,-50%) scale(.6)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.25) rotate(40deg)}}
+  #summaryProduct{color:#ffd60a;font-weight:900;font-size:min(6vw,26px);text-shadow:0 2px 12px #000;margin:2px 0}
   #touchL,#touchR{position:fixed;bottom:0;top:22%;width:50%;z-index:5}
   #touchL{left:0}#touchR{right:0}
   .steerHint{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:6;color:rgba(255,255,255,.5);font-size:20px;font-weight:900;text-shadow:0 2px 8px #000;pointer-events:none}
   #hintL{left:18px}#hintR{right:18px}
-  #toast{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(1);z-index:15;color:#fff;font-weight:900;font-style:italic;font-size:min(8vw,40px);text-shadow:0 3px 0 #9a3412,0 8px 22px rgba(0,0,0,.65);opacity:0;pointer-events:none;text-align:center;white-space:nowrap}
+  #toast{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(1);z-index:15;color:#fff;font-weight:900;font-style:italic;font-size:min(8vw,40px);line-height:1.12;text-shadow:0 3px 0 #9a3412,0 8px 22px rgba(0,0,0,.65);opacity:0;pointer-events:none;text-align:center;width:max-content;max-width:94vw;white-space:normal}
   #toast.show{animation:toastAnim 1.5s ease-out forwards}
   /* popups de bônus/gorjeta: lateral direita, fora da frente do motoboy */
   #toast.side{left:auto;right:10px;top:23%;transform:translateY(-50%);text-align:right;white-space:normal;max-width:min(48vw,260px);font-size:min(5.4vw,27px);line-height:1.15}
@@ -47,32 +103,30 @@
   #vignette{position:fixed;inset:0;z-index:8;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(20,6,0,.42) 100%)}
   /* controles (pedido do Sales): bolinhas grandes = esquerda/direita;
      turbo e empinar = dois botões extra pequenos embaixo delas */
-  .steerbtn{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 58px);z-index:25;width:78px;height:78px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(12,6,26,.72) 65%);color:#fff;font-weight:900;font-size:34px;cursor:pointer;text-shadow:0 2px 6px #000;box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(2px);touch-action:none}
-  #btnLeft{left:14px}
-  #btnRight{right:14px}
+  /* botões afastados das bordas: toque colado na lateral dispara o gesto
+     de voltar/minimizar do navegador Android (reclamação do Sales) */
+  .steerbtn{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 58px);z-index:25;width:78px;height:78px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(12,6,26,.72) 65%);color:#fff;font-weight:900;font-size:34px;cursor:pointer;text-shadow:0 2px 6px #000;box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(2px);touch-action:none;-webkit-touch-callout:none}
+  #btnLeft{left:max(36px,calc(env(safe-area-inset-left,0px) + 28px))}
+  #btnRight{right:max(36px,calc(env(safe-area-inset-right,0px) + 28px))}
   .steerbtn:active{transform:scale(.93);background:radial-gradient(circle at 35% 30%,#ffd60a,#f97316 65%,#c2410c)}
-  .actionbtn{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:25;width:88px;height:38px;border-radius:19px;border:2px solid rgba(255,255,255,.65);color:#fff;font-weight:900;font-size:13px;cursor:pointer;text-shadow:0 2px 5px #000;box-shadow:0 6px 18px rgba(0,0,0,.45);touch-action:none}
-  #btnTurbo{right:12px;background:linear-gradient(180deg,#ffd60a,#f97316 65%,#c2410c)}
-  #btnWheelie{left:12px;background:linear-gradient(180deg,#38bdf8,#2563eb 65%,#1e3a8a)}
+  .actionbtn{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:25;width:88px;height:38px;border-radius:19px;border:2px solid rgba(255,255,255,.65);color:#fff;font-weight:900;font-size:13px;cursor:pointer;text-shadow:0 2px 5px #000;box-shadow:0 6px 18px rgba(0,0,0,.45);touch-action:none;-webkit-touch-callout:none}
+  #btnTurbo{right:max(32px,calc(env(safe-area-inset-right,0px) + 24px));background:linear-gradient(180deg,#ffd60a,#f97316 65%,#c2410c)}
+  #btnWheelie{left:max(32px,calc(env(safe-area-inset-left,0px) + 24px));background:linear-gradient(180deg,#38bdf8,#2563eb 65%,#1e3a8a)}
   .actionbtn:active{transform:scale(.94)}
   .actionbtn.ready{animation:turboPulse .55s infinite alternate}
   @keyframes turboPulse{from{box-shadow:0 0 0 0 rgba(255,214,10,.0)}to{box-shadow:0 0 0 12px rgba(255,214,10,.35)}}
-  #turboBarWrap{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 52px);width:72px;height:9px;z-index:25;background:rgba(0,0,0,.6);border:1px solid #fff;border-radius:7px;overflow:hidden}
+  #turboBarWrap{position:fixed;right:max(40px,calc(env(safe-area-inset-right,0px) + 32px));bottom:calc(env(safe-area-inset-bottom,0px) + 52px);width:72px;height:9px;z-index:25;background:rgba(0,0,0,.6);border:1px solid #fff;border-radius:7px;overflow:hidden}
   #turboBar{height:100%;width:50%;background:linear-gradient(90deg,#f97316,#ffd60a)}
-  #wheelieBarWrap{position:fixed;left:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 52px);width:72px;height:9px;z-index:25;background:rgba(0,0,0,.6);border:1px solid #fff;border-radius:7px;overflow:hidden}
+  #wheelieBarWrap{position:fixed;left:max(40px,calc(env(safe-area-inset-left,0px) + 32px));bottom:calc(env(safe-area-inset-bottom,0px) + 52px);width:72px;height:9px;z-index:25;background:rgba(0,0,0,.6);border:1px solid #fff;border-radius:7px;overflow:hidden}
   #wheelieBar{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#ffd60a,#ef4444)}
   #phone{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 96px);z-index:18;width:100px;opacity:.94;pointer-events:none;background:#111827;border:3px solid #030712;border-radius:18px;box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.25);padding:6px 6px 7px;color:#fff}
   #phone:before{content:'';display:block;width:34px;height:4px;border-radius:3px;background:#374151;margin:0 auto 5px}
   #phoneApp{font-size:10px;font-weight:900;letter-spacing:.4px;color:#ffb703;text-align:center}
-  /* distância até o cliente: encaixada entre o mapinha (esquerda) e a
-     temperatura (direita), alinhada ao topo dos dois (pedido do Sales) */
-  #targetArrow{position:fixed;top:calc(env(safe-area-inset-top,0px) + 126px);left:calc(50% + 17px);transform:translateX(-50%);z-index:26;max-width:calc(100vw - 198px);background:rgba(220,38,38,.92);color:#fff;font-weight:900;font-size:min(4.6vw,19px);line-height:1.15;padding:8px 14px;border-radius:999px;border:2px solid #ffd60a;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none;animation:arrowPulse .7s ease-in-out infinite alternate;white-space:normal;text-align:center}
   @keyframes arrowPulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.08)}}
   #phone.chegando{outline:3px solid #22c55e;box-shadow:0 0 22px rgba(34,197,94,.8)}
   #phoneStatus{font-size:11px;font-weight:900;line-height:1.15;text-align:center;margin:2px 0}
   #phoneMap{display:block;width:100%;height:56px;border-radius:9px;background:#dceccf}
   #phoneDest{font-size:10px;font-weight:800;line-height:1.25;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #phoneMeta{font-size:10px;line-height:1.3;color:#dbeafe}
   /* temperatura do produto: termômetro grande à direita, fora do celular */
   #tempPanel{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 108px);z-index:18;width:66px;pointer-events:none;text-align:center;color:#fff;background:rgba(12,6,26,.48);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:8px 4px 7px;backdrop-filter:blur(3px);box-shadow:0 8px 22px rgba(0,0,0,.35)}
   #tempTitle{font-size:9px;font-weight:900;letter-spacing:.6px;line-height:1.25;color:#ffd60a;text-shadow:0 1px 4px #000}
@@ -81,7 +135,7 @@
   #tempPct{font-size:19px;font-weight:900;line-height:1;text-shadow:0 2px 6px #000}
   #heatLabel{font-size:11px;font-weight:900;line-height:1.15;margin-top:2px;text-shadow:0 1px 4px #000}
   #tempPanel.cold{border-color:rgba(56,189,248,.8);animation:pulse .6s infinite alternate}
-  @media (max-width:430px){#phone{width:92px;top:calc(env(safe-area-inset-top,0px) + 92px)}#phoneMap{height:50px}#tempPanel{width:60px;top:calc(env(safe-area-inset-top,0px) + 102px)}#heatWrap{height:min(27dvh,190px);min-height:104px}#targetArrow{top:calc(env(safe-area-inset-top,0px) + 120px);left:calc(50% + 16px);max-width:calc(100vw - 184px);font-size:min(4.2vw,17px);padding:7px 10px}}
+  @media (max-width:430px){#phone{width:92px;top:calc(env(safe-area-inset-top,0px) + 92px)}#phoneMap{height:50px}#tempPanel{width:60px;top:calc(env(safe-area-inset-top,0px) + 102px)}#heatWrap{height:min(27dvh,190px);min-height:104px}}
   .pickTitle{color:#ffd60a;font-weight:900;font-size:min(4.6vw,19px);margin-top:16px;text-shadow:0 2px 8px #000;letter-spacing:.4px}
   #productGrid{display:grid;grid-template-columns:repeat(5,minmax(96px,1fr));gap:9px;width:min(96vw,660px);margin-top:9px}
   .prodCard{pointer-events:auto;cursor:pointer;border:3px solid rgba(255,255,255,.35);border-radius:16px;background:linear-gradient(180deg,rgba(255,247,237,.96),rgba(255,228,196,.94));color:#431407;padding:8px 5px 7px;font-family:inherit;box-shadow:0 8px 22px rgba(0,0,0,.4);transition:transform .1s,border-color .1s}
@@ -102,8 +156,13 @@
   @media (max-height:720px){.pack{height:38px}.pack .food{font-size:26px}.prodTrait{display:none}.hint{display:none}.subtitle{margin-top:4px}.pickTitle{margin-top:8px}}
   .orderbtn{display:inline-block;margin-top:14px;background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;text-decoration:none;border-bottom:5px solid #14532d;border-radius:16px;padding:14px 34px;font-size:min(5.5vw,24px);font-weight:900;box-shadow:0 10px 26px rgba(34,197,94,.4)}
   .orderbtn:active{transform:translateY(3px)}
-  #hudTips{top:calc(env(safe-area-inset-top,0px) + 58px);left:8px;font-weight:900;font-size:13px;color:#7CFC9A}
-  #hudTips small{display:block;font-size:9px;letter-spacing:2px;color:#bbf7d0;font-weight:800}
+  #hudSaida{top:calc(env(safe-area-inset-top,0px) + 54px);left:50%;transform:translateX(-50%);font-weight:900;font-size:13px;color:#ffd60a;white-space:nowrap}
+  #returnShop .returnTitle{color:#fff;font-size:min(8.5vw,40px);font-weight:900;font-style:italic;text-shadow:0 3px 0 #9a3412,0 8px 24px rgba(0,0,0,.6)}
+  #returnShop .returnSub{color:#ffd60a;font-weight:900;font-size:min(5vw,22px);margin-top:6px;text-shadow:0 2px 10px #000}
+  #returnCard{background:rgba(12,6,26,.72);border:2px solid rgba(255,183,3,.65);border-radius:18px;padding:14px 18px;margin-top:16px;color:#fff;min-width:min(88vw,380px)}
+  #returnCard .rcRow{display:flex;justify-content:space-between;gap:24px;font-size:17px;font-weight:800;padding:4px 0}
+  #returnCard .rcRow b{color:#ffd60a}
+  #returnCard .rcTotal{border-top:1px dashed rgba(255,255,255,.4);margin-top:6px;padding-top:8px;font-size:19px}
   /* cena de entrega clean: cliente pequeno na lateral direita, longe da moto/pista */
   #deliveryScene{position:fixed;right:6px;left:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 238px);width:min(31vw,124px);z-index:28;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s}
   #deliveryScene.show{opacity:1}
@@ -169,8 +228,13 @@
   .pack .food{font-size:40px}
   .prodName{display:inline-block;font-size:21px;font-weight:1000;line-height:1.15;color:#fff;text-shadow:0 2px 8px #000,0 0 18px rgba(0,0,0,.65);border-bottom:3px solid transparent;padding-bottom:2px}
   .prodStats{font-size:12.5px;font-weight:800;color:#ffd60a;text-shadow:0 2px 6px #000;margin-top:5px}
+  .prodItem{font-size:13px;font-weight:900;line-height:1.15;color:#fff;text-shadow:0 2px 7px #000;margin-top:5px}
+  .prodPrice{font-size:15px;font-weight:1000;color:#7CFC9A;text-shadow:0 2px 7px #000;margin-top:2px}
+  .prodMore{font-size:10.5px;font-weight:700;line-height:1.3;color:rgba(255,255,255,.88);text-shadow:0 2px 6px #000;margin-top:3px}
+  .prodCard.selected{transform:scale(1.1)}
+  .prodCard.selected .prodName{font-size:22px}
   .prodDiff,.prodTrait{display:none}
-  @media (max-height:760px){.pack{height:42px}.pack .food{font-size:30px}.prodName{font-size:15px}.prodCard{padding:7px 4px 6px}#productGrid{margin-top:10px}}
+  @media (max-height:760px){.pack{height:36px}.pack .food{font-size:27px}.prodName{font-size:15px}.prodItem{font-size:11px}.prodPrice{font-size:13px}.prodMore{font-size:9px}.prodCard{padding:5px 4px}.prodCard.selected .prodName{font-size:17px}#productGrid{margin-top:7px;gap:6px}}
 
   /* tela 1: frase principal é a estrela (pedido do Sales) — maior, mais alta,
      ocupando a tela; título encolhe um pouco, JOGAR continua sem rolar */
@@ -208,7 +272,8 @@
   #recordLine .newRecord{color:#ffd60a}
   #gameover .bigbtn{margin-top:18px}
   #btnAgain{max-width:94vw;padding:16px 28px;font-size:min(5.4vw,24px);white-space:nowrap}
-  #gameover .orderbtn{margin-top:12px;padding:11px 28px;font-size:min(5vw,20px)}
+  #gameover .orderbtn{margin:10px auto 2px;padding:11px 28px;font-size:min(5vw,20px);align-self:center;max-width:min(78vw,340px)}
+  #btnOrderEnd.locked{pointer-events:none;opacity:.45;filter:grayscale(.5)}
   #btnRun.locked{opacity:.45;filter:grayscale(.7);box-shadow:none}
   .pickHint{margin-top:18px;color:#fff;font-size:min(4.6vw,19px);font-weight:900;text-shadow:0 2px 8px #000}
   @media (max-height:760px){
@@ -242,6 +307,116 @@
   .rankTab.active{background:linear-gradient(180deg,#ffb703,#f97316);border-color:#ffb703}
   .rankList li.leader{background:rgba(255,183,3,.28);outline:1px solid #ffd60a;font-size:16px}
   .rankSub{margin-top:12px}
+
+  /* fim de jogo compacto (reclamação do Sales: "a tela não aparece tudo"):
+     resumo + quadros + botões cabem na tela do celular, sem rolar/cortar.
+     justify-content com "safe" evita cortar o topo se algo passar da altura. */
+  #gameover{justify-content:flex-start;justify-content:safe center;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px calc(env(safe-area-inset-bottom,0px) + 8px)}
+  #gameover #endReason{font-size:clamp(24px,6.5vw,34px);line-height:1.05;margin-bottom:0}
+  #gameover #nightTitle{margin-top:2px;font-size:clamp(18px,5vw,26px)}
+  #gameover #nightTitle.small{font-size:clamp(14px,4vw,18px)}
+  #gameover #nightSummary{margin-top:8px;width:min(94vw,440px);padding:10px 12px 8px;border-radius:16px}
+  #gameover #nightSummary h3{font-size:13px;letter-spacing:2px;margin-bottom:6px}
+  #gameover #nightGrid{grid-template-columns:repeat(4,1fr);gap:4px}
+  #gameover .nightStat small{font-size:9px;letter-spacing:.4px;margin-bottom:1px;white-space:nowrap}
+  #gameover .nightStat b{font-size:clamp(16px,4.8vw,25px);white-space:nowrap}
+  #gameover #nightExtra{margin-top:7px;font-size:12px;line-height:1.3}
+  #gameover #recordLine{margin-top:6px;font-size:clamp(13px,4vw,16px)}
+  #gameover #rankPanel{margin-top:8px;width:min(94vw,440px);padding:10px 12px;border-radius:16px}
+  #gameover .rankStatus{font-size:12.5px;line-height:1.3;min-height:0}
+  #gameover .rankBoards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+  #gameover .rankBoard{min-width:0}
+  #gameover #rankPanel h3{font-size:13px;letter-spacing:1px;margin:0 0 4px}
+  #gameover .rankList{margin:0}
+  #gameover .rankList li{padding:3px 7px;font-size:13px;border-radius:8px}
+  #gameover .rankList li.leader{font-size:14px}
+  #gameover .rankForm{margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr) 72px auto;gap:8px}
+  #gameover .rankForm input{padding:8px 10px;font-size:15px;min-width:0;width:100%}
+  #gameover #rankPin{width:72px}
+  #gameover .rankBtn{padding:8px 13px;font-size:13.5px;white-space:nowrap}
+  #gameover #rankRetryWrap{display:block;text-align:center}
+  #gameover #btnAgain{margin-top:10px;padding:12px 24px;font-size:clamp(18px,5vw,22px)}
+  #gameover .endActions{display:flex;gap:8px;margin-top:8px}
+  #gameover .endActions .backbtn{margin-top:0;padding:8px 16px;font-size:14.5px}
+  #gameover .orderbtn{margin-top:8px;padding:10px 26px;font-size:clamp(16px,4.6vw,19px)}
+  @media (max-height:700px){
+    #gameover #endReason{font-size:clamp(21px,5.6vw,28px)}
+    #gameover #nightTitle{font-size:clamp(16px,4.4vw,21px)}
+    #gameover #nightSummary{margin-top:6px;padding:8px 10px 7px}
+    #gameover #nightSummary h3{margin-bottom:4px}
+    #gameover .nightStat b{font-size:clamp(15px,4.4vw,21px)}
+    #gameover #nightExtra{margin-top:5px;font-size:11.5px}
+    #gameover #recordLine{margin-top:4px;font-size:13.5px}
+    #gameover #rankPanel{margin-top:6px;padding:8px 10px}
+    #gameover .rankStatus{font-size:11.5px}
+    #gameover .rankBoards{margin-top:4px}
+    #gameover .rankList li{padding:2px 6px;font-size:12.5px}
+    #gameover .rankList li.leader{font-size:13px}
+    #gameover #btnAgain{margin-top:8px;padding:10px 20px;font-size:18px}
+    #gameover .endActions{margin-top:6px}
+    #gameover .endActions .backbtn{padding:7px 13px;font-size:13.5px}
+    #gameover .orderbtn{margin-top:6px;padding:8px 22px;font-size:16px}
+  }
+  @media (max-height:600px){
+    #gameover #nightExtra{display:none}
+    #gameover .rankStatus{font-size:11px}
+    #gameover .rankList li{padding:1px 6px;font-size:12px}
+    #gameover #btnAgain{padding:9px 18px;font-size:17px}
+    #gameover .orderbtn{padding:7px 20px;font-size:15px}
+  }
+  /* verificação 16/12 (360x640 e 390x844): o Pedir agora fixo no topo
+     cobria título do menu, "Voltou pra Maximus!" e o topo do Resumo;
+     reserva o espaço dele e estreita o botão pra não tapar troféu/som */
+  #orderTop{max-width:calc(100vw - 116px);padding:11px 14px;font-size:min(3.9vw,18px)}
+  #returnShop,#gameover{padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
+  /* anúncio do bairro legível: acima do celular/temperatura, com fundo */
+  #toast{z-index:27;max-width:92vw;font-size:min(7vw,36px);background:rgba(12,6,26,.45);border-radius:16px;padding:6px 14px}
+  #phoneDest{white-space:normal}
+  @media (max-height:760px){#pick{padding-top:calc(env(safe-area-inset-top,0px) + 64px)}}
+  @media (max-height:700px){
+    /* Resumo populado (top 5 + formulário) cabe sem rolar em 360x640,
+       já contando o espaço reservado pro Pedir agora no topo */
+    #gameover #endReason{font-size:clamp(20px,5.4vw,26px)}
+    #gameover #nightTitle{font-size:clamp(15px,4.2vw,20px)}
+    #gameover #summaryProduct{font-size:17px;margin:0}
+    #gameover #nightSummary{margin-top:4px;padding:7px 10px 6px}
+    #gameover #nightSummary h3{font-size:12px;margin-bottom:3px}
+    #gameover #nightExtra{margin-top:4px;font-size:11px;line-height:1.25}
+    #gameover #recordLine{margin-top:3px;font-size:13px}
+    #gameover #rankPanel{margin-top:4px;padding:7px 10px}
+    #gameover .rankStatus{font-size:11px}
+    #gameover .rankBoards{margin-top:3px}
+    #gameover .rankList li{padding:1.5px 6px;font-size:12px}
+    #gameover .rankList li.leader{font-size:12.5px}
+    #gameover .rankForm{margin-top:6px}
+    #gameover .rankForm input{padding:7px 10px}
+    #gameover #btnAgain{margin-top:6px;padding:8px 20px;font-size:17px}
+    #gameover .endActions{margin-top:5px}
+    #gameover .endActions .backbtn{padding:6px 13px}
+    /* retorno pra loja cabe sem rolar em 360x640 */
+    #returnShop .returnTitle{font-size:min(7.5vw,32px)}
+    #returnShop .returnSub{font-size:16px;margin-top:4px}
+    #returnCard{margin-top:10px;padding:10px 14px}
+    #returnCard .rcRow{font-size:15px;padding:3px 0;gap:14px}
+    #returnCard .rcTotal{font-size:16px}
+    #btnNextSaida{margin-top:12px;padding:12px 20px;font-size:min(6vw,24px);max-width:94vw}
+    #returnShop .endActions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center}
+    #returnShop .endActions .backbtn{margin-top:0}
+  }
+
+  /* tela de produtos (Sales 23:28): cartão retangular legível, sem preço,
+     selecionado em negrito com destaque dourado */
+  #productGrid .prodCard{background:rgba(12,6,26,.62);border:2px solid rgba(255,255,255,.35);border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.45);backdrop-filter:blur(3px);padding:12px 8px 10px;color:#fff;transition:transform .15s,border-color .15s,box-shadow .15s,background .15s}
+  #productGrid .prodCard .prodName{font-weight:800}
+  #productGrid .prodCard.selected{background:rgba(69,26,3,.82);border:3px solid #ffd60a;outline:2px solid #f97316;box-shadow:0 0 0 3px rgba(255,214,10,.35),0 0 30px rgba(255,183,3,.9),0 12px 28px rgba(0,0,0,.55);transform:scale(1.06);filter:none;z-index:2}
+  #productGrid .prodCard.selected .prodName{color:#ffd60a;font-weight:1000;font-size:23px;text-shadow:0 0 22px rgba(255,183,3,.95),0 2px 8px #000}
+  #productGrid .prodCard.selected .prodItem,#productGrid .prodCard.selected .prodMore{font-weight:900;color:#fff}
+  .prodPrice{display:none}
+  .menuOrderRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:18px}
+  .menuOrderRow .orderbtn{margin-top:0}
+  .menubtn{display:inline-block;background:rgba(12,6,26,.65);color:#fff;text-decoration:none;border:2px solid rgba(255,183,3,.8);border-radius:16px;padding:12px 22px;font-size:min(5vw,21px);font-weight:900;backdrop-filter:blur(3px)}
+  .menubtn:active{transform:translateY(2px)}
+  @media (max-height:760px){.menuOrderRow{margin-top:14px}.menubtn{padding:10px 18px}#productGrid .prodCard{padding:7px 5px 6px}#productGrid .prodCard.selected .prodName{font-size:18px}}
 </style>
 </head>
 <body>
@@ -251,20 +426,25 @@
 
 <div id="hud" class="hidden">
   <div class="hudbox" id="hudScore"><small>💰 FATURAMENTO</small><span id="scoreVal">R$ 0,00</span></div>
-  <div class="hudbox" id="hudTips"><small>GORJETAS</small><span id="tipsVal">R$ 0,00</span></div>
-  <div class="hudbox" id="hudTime">60</div>
-  <div class="hudbox" id="hudZone">📍 Litorânea</div>
-  <div id="hudStars"></div>
+  <div class="hudbox" id="hudTime">65</div>
+  <div class="hudbox" id="hudSaida">🛵 Saída 1/3</div>
   <div id="policeBarWrap" class="hidden"><div id="policeBar"></div></div>
   <div id="policeLabel" class="hidden">🏍️ POLÍCIA</div>
 </div>
 
 <div id="phone" class="hidden">
-  <div id="phoneApp">📱 MAXIMUS ENTREGAS</div>
-  <div id="phoneStatus">🍔 Entregar Dog Burger</div>
-  <canvas id="phoneMap" width="220" height="152"></canvas>
-  <div id="phoneDest">📍 Cliente</div>
-  <div id="phoneMeta">— km • —</div>
+  <div id="phoneStatusBar" class="bigOnly"><span id="phoneClock">21:47</span><span>📶 🔋</span></div>
+  <div id="phoneApp" class="bigOnly">📱 MAXIMUS ENTREGAS</div>
+  <div id="phoneNew" class="bigOnly">
+    <div id="phoneNewTitle">🔔 NOVA ENTREGA</div>
+    <div id="phoneNewMain">🛵 NOVA ENTREGA</div>
+    <div id="phoneNewSub">📍 Bairro Renascença</div>
+  </div>
+  <div id="phoneStatus" class="bigOnly">🛵 Entregar</div>
+  <canvas id="phoneMap" width="440" height="304"></canvas>
+  <div id="phoneDest" class="bigOnly">📍 Cliente</div>
+  <button type="button" id="phoneAccept" class="bigOnly">✅ ACEITAR ENTREGA</button>
+  <div id="phonePaused" class="bigOnly">⏸️ Toque em ACEITAR pra largar já — ou aguarde</div>
 </div>
 <div id="tempPanel" class="hidden" aria-label="Temperatura do produto">
   <div id="tempTitle">🌡️ TEMPERATURA<br>DO PRODUTO</div>
@@ -273,9 +453,14 @@
   <div id="heatLabel">🔥 Quente</div>
 </div>
 <button class="roundbtn" id="btnMute" title="Som">🔊</button>
+<button class="roundbtn" id="btnMusic" title="Música das telas iniciais" aria-label="Ligar ou desligar a música">🎵</button>
+<a id="orderTop" class="maximusOrderLink hidden" href="#" target="_blank" rel="noopener">🛵 Peça seu Maximus agora</a>
+<div id="productBurst" class="hidden"></div>
+<div id="zoneBanner" class="hidden">📍 Você está no bairro: Renascença</div>
+<div id="arrivalBanner" class="hidden">🏁 CHEGADA — Península</div>
+<div id="finishBanner" class="hidden"><div class="fbText" id="finishText">🏁 Fim do turno!</div><div class="fbSub" id="finishSub"></div></div>
 <button class="steerbtn hidden" id="btnLeft" aria-label="Esquerda">◀</button>
 <button class="steerbtn hidden" id="btnRight" aria-label="Direita">▶</button>
-<div id="targetArrow" class="hidden">⬆ CLIENTE</div>
 <div id="toast"></div>
 <div id="deliveryScene"><div id="customerBubble">Chegou quentinho! 🔥</div><div id="customerFigure">🧍‍♂️</div><div id="tipAnim"></div></div>
 <button class="actionbtn hidden" id="btnWheelie">🏍️ EMPINAR</button>
@@ -286,31 +471,48 @@
 <div class="overlay" id="menu">
   <button id="btnTrophy" title="Entregador da Noite e da Semana" aria-label="Ranking de hoje e da semana">🏆</button>
   <h1 class="title">MAXIMUS<br><span class="turbo">TURBO</span> ENTREGAS</h1>
-  <div class="subtitle">Seja um entregador <b>Maximus</b>.<br>Entregue o produto <b>quentinho</b>! 🔥</div>
+  <div class="subtitle">Seja um entregador <b>Maximus</b>.<br>Entregue a comida <b>quentinha</b>! 🔥</div>
   <button class="bigbtn" id="btnPlay">▶ JOGAR</button>
-  <a class="orderbtn maximusOrderLink" href="#" target="_blank" rel="noopener">🛵 Faça seu pedido agora</a>
+  <div class="menuOrderRow"><a class="orderbtn maximusOrderLink" href="#" target="_blank" rel="noopener">🛵 Peça seu Maximus agora</a><a class="menubtn" href="https://app.cardapioweb.com/maximus_hot_dog" target="_blank" rel="noopener">📖 Ver cardápio</a></div>
   <div class="hint">📸 @maximushotdogslz • WhatsApp 98 8705-5437</div>
+  <div class="hint" style="opacity:.55;font-size:11px">🛵 A noite tem 3 saídas — fecha o caixa no fim 🧾</div>
 </div>
 
 <div class="overlay hidden" id="pick">
   <h2 class="pickH">Selecione a sua entrega</h2>
-  <div class="pickTitle">🍽️ Escolhe o produto que tu vai entregar</div>
+  <div class="pickTitle" id="pickTitle">🍽️ Escolhe o produto que tu vai entregar</div>
   <div id="productGrid">
-    <button class="prodCard" data-product="dogburger"><div class="pack pack-burger"><span class="food">🍔</span></div><div class="prodName">Dog Burger</div><div class="prodStats">Entrega R$ 15</div></button>
-    <button class="prodCard" data-product="espaguete"><div class="pack pack-massa"><span class="food">🍝</span></div><div class="prodName">Espaguete</div><div class="prodStats">Entrega R$ 15</div></button>
-    <button class="prodCard" data-product="pastel"><div class="pack pack-pizza"><span class="food">🥟</span></div><div class="prodName">Pastel</div><div class="prodStats">Entrega R$ 15</div></button>
-    <button class="prodCard" data-product="caldo"><div class="pack pack-acai"><span class="food">🍲</span></div><div class="prodName">Caldo</div><div class="prodStats">Entrega R$ 15</div></button>
+    <button class="prodCard" data-product="dogburger"><div class="pack pack-burger"><span class="food">🍔</span></div><div class="prodName">Dog Burger</div><div class="prodItem">🏆 Primeiro Dog Burger do Maranhão</div><div class="prodMore">Hot Dog Max ESPECIAL<br>Combo Gladiador</div></button>
+    <button class="prodCard" data-product="espaguete"><div class="pack pack-massa"><span class="food">🍝</span></div><div class="prodName">Espaguete</div><div class="prodItem">⭐ Espaguete Max Home</div><div class="prodMore">MAIS PEDIDO • Camarão<br>Especial</div></button>
+    <button class="prodCard" data-product="pastel"><div class="pack pack-pizza"><span class="food">🥟</span></div><div class="prodName">Max Pastel</div><div class="prodItem">⭐ Pastel de Carne</div><div class="prodMore">RECOMENDADO<br>Frango com Catupiry</div></button>
+    <button class="prodCard" data-product="caldo"><div class="pack pack-acai"><span class="food">🍲</span></div><div class="prodName">Caldo</div><div class="prodItem">Caldo de Macaxeira com Carne de Sol</div><div class="prodMore">Macaxeira com Frango<br>Caldo de Ovos</div></button>
   </div>
   <div class="pickHint" id="pickHint">👆 Escolhe tua entrega</div>
   <button class="bigbtn locked" id="btnRun">🏁 CORRER</button>
   <button class="backbtn" id="btnBack">◀ Voltar</button>
 </div>
 
+<div class="overlay hidden" id="returnShop">
+  <div class="returnTitle">🏪 Voltou pra Maximus!</div>
+  <div class="returnSub" id="returnSub">Saída 1 de 3 concluída ✅</div>
+  <div id="returnCard">
+    <div class="rcRow"><span>🛵 Entregas da saída</span><b id="rcDeliveries">0</b></div>
+    <div class="rcRow"><span>🔥 Quentes</span><b id="rcHot">0</b></div>
+    <div class="rcRow"><span>💸 Gorjetas da saída</span><b id="rcTips">R$ 0,00</b></div>
+    <div class="rcRow"><span>💰 Faturamento da saída</span><b id="rcEarnings">R$ 0,00</b></div>
+    <div class="rcRow rcTotal"><span>🌙 Total da noite até agora</span><b id="rcNightTotal">R$ 0,00</b></div>
+  </div>
+  <button class="bigbtn" id="btnNextSaida">🛵 SAIR DE NOVO</button>
+  <div class="endActions"><button class="backbtn" id="btnReturnPick">🍽️ Trocar produto</button><button class="backbtn" id="btnReturnHome">🏠 Encerrar noite</button></div>
+</div>
+
 <div class="overlay hidden" id="gameover">
   <div id="endReason">✅ Entrega efetuada!</div>
   <div id="nightTitle"></div>
+  <div id="summaryProduct"></div>
+  <a class="orderbtn maximusOrderLink" id="btnOrderEnd" href="#" target="_blank" rel="noopener">🛵 Pedir agora na Maximus</a>
   <div id="nightSummary">
-    <h3>🌙 RESUMO DA NOITE</h3>
+    <h3>🧾 FECHAMENTO DO CAIXA — RESUMO DA NOITE</h3>
     <div id="nightGrid">
       <div class="nightStat"><small>🛵 ENTREGAS</small><b id="statDeliveries">0</b></div>
       <div class="nightStat"><small>🔥 QUENTES</small><b class="gold" id="statHot">0</b></div>
@@ -321,11 +523,17 @@
   </div>
   <div id="recordLine">🏅 Recorde de faturamento: R$ 0,00</div>
   <div id="rankPanel">
-    <h3>👑 ENTREGADOR DA NOITE — HOJE</h3>
     <div class="rankStatus" id="rankStatus">Carregando os quadros…</div>
-    <ol class="rankList" id="rankDayList"></ol>
-    <h3 class="rankSub">🏆 ENTREGADOR DA SEMANA</h3>
-    <ol class="rankList" id="rankWeekList"></ol>
+    <div class="rankBoards">
+      <div class="rankBoard">
+        <h3>👑 HOJE</h3>
+        <ol class="rankList" id="rankDayList"></ol>
+      </div>
+      <div class="rankBoard">
+        <h3>🏆 SEMANA</h3>
+        <ol class="rankList" id="rankWeekList"></ol>
+      </div>
+    </div>
     <div class="rankForm hidden" id="rankForm">
       <input id="rankName" maxlength="16" placeholder="Teu nome" autocomplete="name">
       <input id="rankPin" maxlength="6" inputmode="numeric" placeholder="PIN" autocomplete="off">
@@ -333,7 +541,8 @@
     </div>
     <div class="rankForm hidden" id="rankRetryWrap"><button class="rankBtn" id="btnRankRetry">↻ Tentar registrar de novo</button></div>
   </div>
-  <button class="bigbtn" id="btnAgain">🛵 FAZER NOVA ENTREGA</button><br><button class="backbtn" id="btnChangeProduct">🍽️ Trocar produto</button> <button class="backbtn" id="btnHome">🏠 Início</button><br><a class="orderbtn maximusOrderLink" href="#" target="_blank" rel="noopener">🛵 Pedir agora na Maximus</a>
+  <button class="bigbtn" id="btnAgain">🛵 FAZER NOVA ENTREGA</button>
+  <div class="endActions"><button class="backbtn" id="btnChangeProduct">🍽️ Trocar produto</button><button class="backbtn" id="btnHome">🏠 Início</button></div>
 </div>
 
 
@@ -353,7 +562,7 @@
    (menu + fim de jogo). Campanha Instagram: cliente joga,
    vê o cardápio no jogo e pede por este link.
    Instagram: @maximushotdogslz • WhatsApp: 98 8705-5437. */
-var MAXIMUS_ORDER_LINK = 'https://wa.me/559887055437?text=Quero%20fazer%20um%20pedido%20na%20Maximus!'; // WhatsApp real da Maximus (98 8705-5437)
+var MAXIMUS_ORDER_LINK = 'https://app.cardapioweb.com/maximus_hot_dog'; // cardápio oficial da Maximus
 (function(){ var ls=document.querySelectorAll('.maximusOrderLink');
   for(var i=0;i<ls.length;i++) ls[i].href = MAXIMUS_ORDER_LINK; })();
 /* ============================================================
@@ -418,20 +627,78 @@ var cars          = [];
 
 /* ---------- zonas / bairros ---------- */
 /* side: o que tem nas laterais | ground: cor do chão | sky: tom do céu */
+/* Identidade visual por bairro (Sales): céu, chão, placa, meio-fio,
+   asfalto e neblina mudam de verdade a cada divisa — bairros vizinhos
+   nunca têm a mesma paleta, pra mudança ser percebida na hora. */
 var ZONES = [
- { name:'Litorânea',        curve: 1.2, hill: 8,  ground:'#e8cf9e', ground2:'#dfc28c', left:'calcadao', right:'mar',      build:'quiosque', tree:'coqueiro' },
- { name:'Lagoa da Jansen',  curve:-1.6, hill: 4,  ground:'#7fae5a', ground2:'#74a050', left:'lagoa',    right:'calcadao', build:'predio',   tree:'mangue' },
- { name:'Havan',            curve: 0.6, hill: 2,  ground:'#9aa0a3', ground2:'#8f9598', left:'loja',     right:'loja',     build:'loja',     tree:'poste' },
- { name:'Renascença',       curve:-1.0, hill:10,  ground:'#6f9e52', ground2:'#659349', left:'calcadao', right:'calcadao', build:'predio',   tree:'arvore' },
- { name:'Vinhais',          curve: 2.0, hill:14,  ground:'#74a657', ground2:'#699a4e', left:'grama',    right:'grama',    build:'casa',     tree:'arvore' },
- { name:'Turu',             curve:-2.2, hill: 6,  ground:'#7aa85c', ground2:'#6f9c52', left:'grama',    right:'grama',    build:'casa',     tree:'coqueiro' },
- { name:'Araçagi',          curve: 1.4, hill: 5,  ground:'#eed9a8', ground2:'#e4cb92', left:'areia',    right:'mar',      build:'quiosque', tree:'coqueiro' },
- { name:'Guajajara',        curve:-0.8, hill: 3,  ground:'#8b8f8c', ground2:'#7f837f', left:'calcadao', right:'calcadao', build:'loja',     tree:'poste' },
- { name:'São Cristóvão',    curve: 1.8, hill: 7,  ground:'#86a860', ground2:'#7a9c55', left:'grama',    right:'calcadao', build:'casa',     tree:'arvore' },
- { name:'Forquilha',        curve:-2.6, hill:16,  ground:'#8b8f8c', ground2:'#7f837f', left:'calcadao', right:'calcadao', build:'loja',     tree:'poste' },
- { name:'Cidade Operária',  curve: 1.0, hill: 5,  ground:'#93a06b', ground2:'#87955f', left:'feira',    right:'feira',    build:'casa',     tree:'poste' },
- { name:'Maiobão',          curve:-1.8, hill: 9,  ground:'#8ba162', ground2:'#7f9457', left:'feira',    right:'grama',    build:'casa',     tree:'arvore' },
- { name:'Centro Histórico', curve: 2.4, hill:12,  ground:'#a08b74', ground2:'#937f68', left:'casarao',  right:'casarao',  build:'casarao',  tree:'poste' }
+ { name:'Litorânea',        curve: 1.2, hill: 8,  ground:'#f0d49a', ground2:'#e3bd78', left:'calcadao', right:'mar',      build:'quiosque', tree:'coqueiro',
+   sky:['#1597b8','#55c2cf','#f6b26b','#ffe0a3'], sun:'#fff3cf', sunX:0.72, accent:'#0e7490', sign:'#0e7490', curb:'#fff7ed', curb2:'#dc2626', road:'#3f4a52', road2:'#37424a', fog:'#f2b879', skyline:'rgba(21,94,117,.48)', skylineH:0.55, side:'#e7d8b7' },
+ { name:'Lagoa da Jansen',  curve:-1.6, hill: 4,  ground:'#5f9e4e', ground2:'#4c8a3e', left:'lagoa',    right:'calcadao', build:'predio',   tree:'mangue',
+   sky:['#14532d','#2f7d5b','#a3b86b','#f7c873'], sun:'#ffdf9e', sunX:0.34, accent:'#15803d', sign:'#166534', curb:'#fef3c7', curb2:'#15803d', road:'#3d4440', road2:'#343b37', fog:'#b7c98a', skyline:'rgba(20,83,45,.62)', skylineH:1.3, side:'#d8c9a3' },
+ { name:'Havan',            curve: 0.6, hill: 2,  ground:'#b8bcc0', ground2:'#a7adb3', left:'loja',     right:'loja',     build:'loja',     tree:'poste',
+   sky:['#7dd3fc','#bae6fd','#e0f2fe','#fff7d6'], sun:'#ffffff', sunX:0.58, accent:'#1d4e9e', sign:'#1d4e9e', curb:'#ffffff', curb2:'#1d4e9e', road:'#565d63', road2:'#4c5359', fog:'#dbeafe', skyline:'rgba(71,85,105,.42)', skylineH:0.45, side:'#e5e7eb' },
+ { name:'Renascença',       curve:-1.0, hill:10,  ground:'#4f8f5a', ground2:'#3f7d4c', left:'calcadao', right:'calcadao', build:'predio',   tree:'arvore',
+   sky:['#312e81','#6d5bd0','#e879a6','#ffc4a3'], sun:'#ffd6e8', sunX:0.76, accent:'#7c3aed', sign:'#5b21b6', curb:'#ede9fe', curb2:'#7c3aed', road:'#403d52', road2:'#373449', fog:'#d8a7c3', skyline:'rgba(49,46,129,.72)', skylineH:1.45, side:'#d6c7e8' },
+ { name:'Vinhais',          curve: 2.0, hill:14,  ground:'#79b657', ground2:'#67a548', left:'grama',    right:'grama',    build:'casa',     tree:'arvore',
+   sky:['#0284c7','#38bdf8','#a7e8bd','#fef08a'], sun:'#fff7ae', sunX:0.42, accent:'#65a30d', sign:'#3f6212', curb:'#fef9c3', curb2:'#65a30d', road:'#46523f', road2:'#3d4937', fog:'#cdeeb0', skyline:'rgba(54,83,20,.45)', skylineH:0.7, side:'#cfe8b8' },
+ { name:'Turu',             curve:-2.2, hill: 6,  ground:'#a98f4e', ground2:'#967c40', left:'grama',    right:'grama',    build:'casa',     tree:'coqueiro',
+   sky:['#7c2d12','#c05621','#ed8936','#fbd38d'], sun:'#ffe3a3', sunX:0.66, accent:'#b45309', sign:'#92400e', curb:'#ffedd5', curb2:'#b45309', road:'#51463c', road2:'#473d34', fog:'#e8a56b', skyline:'rgba(124,45,18,.52)', skylineH:0.62, side:'#e5c99a' },
+ /* ROTA 1 do Sales (mapa dele): Turu/Maximus -> Habitacional Turu ->
+    Olho d'Água -> Parque Shalom -> Av. dos Holandeses -> Península.
+    Trechos contíguos na pista, cada um com visual próprio. */
+ { name:'Habitacional Turu', curve: 1.1, hill: 5,  ground:'#7fae7a', ground2:'#6d9c68', left:'calcadao', right:'grama',    build:'casa',     tree:'arvore',
+   sky:['#155e75','#0891b2','#67e8f9','#fef3c7'], sun:'#fff7cc', sunX:0.48, accent:'#0e7490', sign:'#155e75', curb:'#ecfeff', curb2:'#f59e0b', road:'#46525a', road2:'#3d484f', fog:'#a5d8dd', skyline:'rgba(21,94,117,.5)', skylineH:0.72, side:'#d9e8c9' },
+ { name:"Olho d'Água",       curve:-1.3, hill: 3,  ground:'#f2d492', ground2:'#e6c278', left:'areia',    right:'mar',      build:'quiosque', tree:'coqueiro',
+   sky:['#0369a1','#0ea5e9','#7dd3fc','#ffedd5'], sun:'#ffffff', sunX:0.82, accent:'#0284c7', sign:'#075985', curb:'#ffffff', curb2:'#0ea5e9', road:'#4b5563', road2:'#414a55', fog:'#bae6fd', skyline:'rgba(3,105,161,.38)', skylineH:0.4, side:'#fde68a' },
+ { name:'Parque Shalom',     curve: 1.7, hill: 9,  ground:'#4e9a51', ground2:'#418745', left:'grama',    right:'calcadao', build:'predio',   tree:'arvore',
+   sky:['#14532d','#16a34a','#86efac','#fef9c3'], sun:'#fef08a', sunX:0.36, accent:'#16a34a', sign:'#166534', curb:'#f0fdf4', curb2:'#16a34a', road:'#3f4a42', road2:'#364039', fog:'#bbf7d0', skyline:'rgba(20,83,45,.58)', skylineH:1.05, side:'#cdeac0' },
+ { name:'Av. dos Holandeses', curve:-0.7, hill: 6,  ground:'#8b93a7', ground2:'#79839a', left:'calcadao', right:'calcadao', build:'loja',     tree:'poste',
+   sky:['#1e3a8a','#2563eb','#f59e0b','#fde68a'], sun:'#fde68a', sunX:0.7, accent:'#2563eb', sign:'#1d4ed8', curb:'#eff6ff', curb2:'#f59e0b', road:'#333c4d', road2:'#2b3342', fog:'#f2c078', skyline:'rgba(30,58,138,.72)', skylineH:1.35, side:'#dbeafe' },
+ { name:'Península',         curve: 1.0, hill: 4,  ground:'#d9c9a3', ground2:'#c9b78d', left:'calcadao', right:'mar',      build:'predio',   tree:'coqueiro',
+   sky:['#0c4a6e','#0284c7','#f59e0b','#fef3c7'], sun:'#fff3cf', sunX:0.78, accent:'#0369a1', sign:'#075985', curb:'#ffffff', curb2:'#f59e0b', road:'#3d4756', road2:'#343d4a', fog:'#f7c873', skyline:'rgba(12,74,110,.82)', skylineH:1.85, side:'#e7d8b7' },
+ { name:'Araçagi',          curve: 1.4, hill: 5,  ground:'#f7e3ae', ground2:'#eed18d', left:'areia',    right:'mar',      build:'quiosque', tree:'coqueiro',
+   sky:['#0891b2','#22d3ee','#99f6e4','#fef3c7'], sun:'#ffffff', sunX:0.8, accent:'#0f766e', sign:'#0f766e', curb:'#ffffff', curb2:'#f97316', road:'#5b5a52', road2:'#504f47', fog:'#bae6fd', skyline:'rgba(15,118,110,.4)', skylineH:0.42, side:'#fde68a' },
+ { name:'Guajajara',        curve:-0.8, hill: 3,  ground:'#9a7b68', ground2:'#876958', left:'calcadao', right:'calcadao', build:'loja',     tree:'poste',
+   sky:['#475569','#94a3b8','#e7a06b','#fcd9a8'], sun:'#ffcf99', sunX:0.3, accent:'#c2410c', sign:'#9a3412', curb:'#ffedd5', curb2:'#c2410c', road:'#4a423d', road2:'#413934', fog:'#d6a37f', skyline:'rgba(71,85,105,.58)', skylineH:0.78, side:'#d8c2ae' },
+ { name:'São Cristóvão',    curve: 1.8, hill: 7,  ground:'#8fbf6f', ground2:'#7cab5d', left:'grama',    right:'calcadao', build:'casa',     tree:'arvore',
+   sky:['#0f766e','#5eead4','#ccfbf1','#fff7cc'], sun:'#fffbd6', sunX:0.52, accent:'#059669', sign:'#047857', curb:'#ecfdf5', curb2:'#059669', road:'#42524a', road2:'#394740', fog:'#bbf7d0', skyline:'rgba(6,95,70,.44)', skylineH:0.58, side:'#d9f99d' },
+ /* ROTA 2 do Sales: Turu/Maximus -> IPEM Turu -> COHAB -> Forquilha
+    -> Maiobinha -> Maiobão -> Cidade Operária. O circuito volta ao
+    Turu (mesma Maximus) antes do IPEM, pra sequência ser contígua. */
+ { name:'Turu',             curve:-2.2, hill: 6,  ground:'#a98f4e', ground2:'#967c40', left:'grama',    right:'grama',    build:'casa',     tree:'coqueiro',
+   sky:['#7c2d12','#c05621','#ed8936','#fbd38d'], sun:'#ffe3a3', sunX:0.66, accent:'#b45309', sign:'#92400e', curb:'#ffedd5', curb2:'#b45309', road:'#51463c', road2:'#473d34', fog:'#e8a56b', skyline:'rgba(124,45,18,.52)', skylineH:0.62, side:'#e5c99a' },
+ { name:'IPEM Turu',        curve: 1.4, hill: 5,  ground:'#9db56a', ground2:'#8aa457', left:'feira',    right:'calcadao', build:'casa',     tree:'arvore',
+   sky:['#365314','#65a30d','#bef264','#fef3c7'], sun:'#fef08a', sunX:0.44, accent:'#65a30d', sign:'#3f6212', curb:'#f7fee7', curb2:'#ea580c', road:'#4b4a3f', road2:'#403f35', fog:'#d9e8a3', skyline:'rgba(54,83,20,.5)', skylineH:0.66, side:'#e7d8a8' },
+ { name:'COHAB',            curve:-1.6, hill: 7,  ground:'#b7a06a', ground2:'#a38d58', left:'calcadao', right:'feira',    build:'casa',     tree:'poste',
+   sky:['#7c2d12','#ea580c','#fdba74','#fef3c7'], sun:'#ffedd5', sunX:0.6, accent:'#ea580c', sign:'#9a3412', curb:'#fff7ed', curb2:'#0f766e', road:'#51463c', road2:'#463c33', fog:'#f2b879', skyline:'rgba(124,45,18,.55)', skylineH:0.7, side:'#e8d3a2' },
+ { name:'Forquilha',        curve:-2.6, hill:16,  ground:'#7d8791', ground2:'#6b757f', left:'calcadao', right:'calcadao', build:'loja',     tree:'poste',
+   sky:['#1e3a5f','#38618c','#d96c4f','#f2b879'], sun:'#ffb27d', sunX:0.24, accent:'#2563eb', sign:'#1e40af', curb:'#dbeafe', curb2:'#dc2626', road:'#343b44', road2:'#2c333b', fog:'#c98a6b', skyline:'rgba(30,58,95,.68)', skylineH:0.9, side:'#cbd5e1' },
+ { name:'Maiobinha',        curve: 1.2, hill: 6,  ground:'#8fae5f', ground2:'#7c9a50', left:'feira',    right:'feira',    build:'casa',     tree:'arvore',
+   sky:['#134e4a','#14b8a6','#99f6e4','#fde68a'], sun:'#fef08a', sunX:0.4, accent:'#0d9488', sign:'#115e59', curb:'#ccfbf1', curb2:'#f59e0b', road:'#46523f', road2:'#3c4736', fog:'#a7d8b8', skyline:'rgba(19,78,74,.52)', skylineH:0.62, side:'#e2d49a' },
+ { name:'Maiobão',          curve:-1.8, hill: 9,  ground:'#6f8f5f', ground2:'#5f7f50', left:'feira',    right:'grama',    build:'casa',     tree:'arvore',
+   sky:['#134e4a','#0f766e','#84cc16','#fde68a'], sun:'#fef08a', sunX:0.38, accent:'#0d9488', sign:'#115e59', curb:'#ccfbf1', curb2:'#0d9488', road:'#3f4d43', road2:'#364239', fog:'#a7c98a', skyline:'rgba(19,78,74,.58)', skylineH:0.6, side:'#d9e6b8' },
+ { name:'Cidade Operária',  curve: 1.0, hill: 5,  ground:'#b08968', ground2:'#9c7757', left:'feira',    right:'feira',    build:'casa',     tree:'poste',
+   sky:['#581c87','#9333ea','#f472b6','#fbbf24'], sun:'#fde68a', sunX:0.7, accent:'#db2777', sign:'#9d174d', curb:'#fce7f3', curb2:'#db2777', road:'#4d3f45', road2:'#43363d', fog:'#e8a2bf', skyline:'rgba(88,28,135,.58)', skylineH:0.66, side:'#e7c8a9' },
+ { name:'Centro Histórico', curve: 2.4, hill:12,  ground:'#8a6f57', ground2:'#775f4a', left:'casarao',  right:'casarao',  build:'casarao',  tree:'poste',
+   sky:['#11163d','#2b2358','#71356b','#e8834f'], sun:'#f5d9a8', sunX:0.62, accent:'#b45309', sign:'#78350f', curb:'#d6b48c', curb2:'#7c2d12', road:'#66584c', road2:'#594c41', fog:'#9a6a72', skyline:'rgba(17,22,61,.92)', skylineH:0.82, side:'#c9a87c' },
+ /* ROTA 3 do Sales (mapa dele): Turu/Maximus -> Havan (Cohama, com a
+    Estátua da Liberdade) -> Vinhais -> Bequimão -> Monte Castelo ->
+    Liberdade -> Centro (Centro Histórico). O circuito volta ao Turu
+    (mesma Maximus) antes da Havan, pra sequência ser contígua. */
+ { name:'Turu',             curve:-2.2, hill: 6,  ground:'#a98f4e', ground2:'#967c40', left:'grama',    right:'grama',    build:'casa',     tree:'coqueiro',
+   sky:['#7c2d12','#c05621','#ed8936','#fbd38d'], sun:'#ffe3a3', sunX:0.66, accent:'#b45309', sign:'#92400e', curb:'#ffedd5', curb2:'#b45309', road:'#51463c', road2:'#473d34', fog:'#e8a56b', skyline:'rgba(124,45,18,.52)', skylineH:0.62, side:'#e5c99a' },
+ { name:'Havan',            curve: 0.6, hill: 2,  ground:'#b8bcc0', ground2:'#a7adb3', left:'loja',     right:'loja',     build:'loja',     tree:'poste',
+   sky:['#7dd3fc','#bae6fd','#e0f2fe','#fff7d6'], sun:'#ffffff', sunX:0.58, accent:'#1d4e9e', sign:'#1d4e9e', curb:'#ffffff', curb2:'#1d4e9e', road:'#565d63', road2:'#4c5359', fog:'#dbeafe', skyline:'rgba(71,85,105,.42)', skylineH:0.45, side:'#e5e7eb' },
+ { name:'Vinhais',          curve: 2.0, hill:14,  ground:'#79b657', ground2:'#67a548', left:'grama',    right:'grama',    build:'casa',     tree:'arvore',
+   sky:['#0284c7','#38bdf8','#a7e8bd','#fef08a'], sun:'#fff7ae', sunX:0.42, accent:'#65a30d', sign:'#3f6212', curb:'#fef9c3', curb2:'#65a30d', road:'#46523f', road2:'#3d4937', fog:'#cdeeb0', skyline:'rgba(54,83,20,.45)', skylineH:0.7, side:'#cfe8b8' },
+ { name:'Bequimão',         curve:-1.9, hill: 8,  ground:'#a8b06a', ground2:'#94a058', left:'feira',    right:'calcadao', build:'casa',     tree:'arvore',
+   sky:['#155e63','#1f9d96','#a7e8d5','#fef3c7'], sun:'#fff7cc', sunX:0.46, accent:'#0f766e', sign:'#115e59', curb:'#ccfbf1', curb2:'#f97316', road:'#4a4d42', road2:'#3f4238', fog:'#b5ddc0', skyline:'rgba(21,94,99,.55)', skylineH:0.64, side:'#e8d9a3' },
+ { name:'Monte Castelo',    curve: 2.3, hill:18,  ground:'#8d7fa8', ground2:'#7a6d94', left:'calcadao', right:'feira',    build:'loja',     tree:'poste',
+   sky:['#2e1a47','#5b3a8c','#c084fc','#fbbf24'], sun:'#fde68a', sunX:0.68, accent:'#7c3aed', sign:'#4c1d95', curb:'#ede9fe', curb2:'#f59e0b', road:'#443d52', road2:'#3a3447', fog:'#c4a3d8', skyline:'rgba(46,26,71,.72)', skylineH:0.95, side:'#d8c8e8' },
+ { name:'Liberdade',        curve:-1.4, hill: 6,  ground:'#c09a5e', ground2:'#ab8750', left:'feira',    right:'feira',    build:'casa',     tree:'poste',
+   sky:['#7f1d1d','#c2410c','#fb923c','#fde68a'], sun:'#ffedd5', sunX:0.34, accent:'#dc2626', sign:'#991b1b', curb:'#fef3c7', curb2:'#dc2626', road:'#504038', road2:'#45362f', fog:'#e8a56b', skyline:'rgba(127,29,29,.6)', skylineH:0.68, side:'#ecd3a0' },
+ { name:'Centro Histórico', curve: 2.4, hill:12,  ground:'#8a6f57', ground2:'#775f4a', left:'casarao',  right:'casarao',  build:'casarao',  tree:'poste',
+   sky:['#11163d','#2b2358','#71356b','#e8834f'], sun:'#f5d9a8', sunX:0.62, accent:'#b45309', sign:'#78350f', curb:'#d6b48c', curb2:'#7c2d12', road:'#66584c', road2:'#594c41', fog:'#9a6a72', skyline:'rgba(17,22,61,.92)', skylineH:0.82, side:'#c9a87c' }
 ];
 var zoneRanges = []; // {name, from, to}
 var blitzSegs = [];
@@ -512,17 +779,24 @@ function buildTrack(){
     if((zone.right==='feira') && i % 6 === 4) addSprite(i,'barraca',1.75,{seed:i+7});
   }
 
-  /* ----- placas de bairro + marcos ----- */
+  /* ----- placas GRANDES de entrada do bairro + marcos ----- */
   for(z=0; z<zoneRanges.length; z++){
     var zr = zoneRanges[z];
-    addSprite(zr.from + 14, 'placa', 1.55, { text: zr.name.toUpperCase() });
-    addSprite(zr.from + 14, 'placa', -1.55, { text: zr.name.toUpperCase(), flip:true });
+    var signData = { text: zr.name.toUpperCase(), color: ZONES[z].sign, accent: ZONES[z].accent };
+    addSprite(zr.from + 8, 'placa', 1.72, signData);
+    addSprite(zr.from + 8, 'placa', -1.72, { text: signData.text, color: signData.color, accent: signData.accent, flip:true });
+    addSprite(zr.from + 42, 'placa', 1.72, { text: signData.text, color: signData.color, accent: signData.accent });
   }
   // Havan: loja grande + estátua da liberdade
   var havan = zoneRanges[2];
   addSprite(havan.from + 70, 'havan', -2.9, {});
   addSprite(havan.from + 78, 'estatua', -2.15, {});
   addSprite(havan.from + 120, 'estatua', 2.3, {});
+  // Havan da Rota 3 (Cohama): loja grande + estátua da liberdade de novo
+  var havan3 = zoneRanges[23];
+  addSprite(havan3.from + 70, 'havan', -2.9, {});
+  addSprite(havan3.from + 78, 'estatua', -2.15, {});
+  addSprite(havan3.from + 120, 'estatua', 2.3, {});
   // Lagoa: serpente na água (esquerda) + pontezinha/mirante ao fundo
   var lagoa = zoneRanges[1];
   addSprite(lagoa.from + 95, 'serpente', -2.5, { id:1 });
@@ -531,37 +805,54 @@ function buildTrack(){
   // Pórticos verdes de sinalização atravessando a rua, destinos por trecho
   var SIGN_DESTS = [
     ['Lagoa da Jansen','Centro'],['Renascença','Litorânea'],['Vinhais','Centro'],
-    ['Turu','Lagoa da Jansen'],['Araçagi','Renascença'],['Guajajara','Litorânea'],
-    ['São Cristóvão','Centro'],['Forquilha','Turu'],['Cidade Operária','São Cristóvão'],
-    ['Maiobão','Forquilha'],['Centro','Cidade Operária'],['Centro Histórico','Maiobão'],
-    ['Litorânea','Renascença']
+    ['Turu','Lagoa da Jansen'],['Turu','Península'],
+    ['Habitacional Turu','Península'],["Olho d'Água",'Península'],
+    ['Parque Shalom','Península'],['Av. dos Holandeses','Península'],
+    ['Península','Ponta d\'Areia'],['Araçagi','Renascença'],
+    ['Guajajara','Litorânea'],['São Cristóvão','Centro'],
+    ['Turu','Cidade Operária'],['IPEM Turu','Cidade Operária'],
+    ['COHAB','Cidade Operária'],['Forquilha','Cidade Operária'],
+    ['Maiobinha','Cidade Operária'],['Maiobão','Cidade Operária'],
+    ['Cidade Operária','Centro'],['Centro Histórico','Maiobão'],
+    ['Litorânea','Renascença'],
+    ['Turu','Centro'],['Havan','Centro'],['Vinhais','Centro'],
+    ['Bequimão','Centro'],['Monte Castelo','Centro'],['Liberdade','Centro'],
+    ['Centro Histórico','Turu']
   ];
   for(z=0; z<zoneRanges.length; z++){
     addSprite(zoneRanges[z].from + 55, 'portico', 1.85, { lines: SIGN_DESTS[z] });
     addSprite(zoneRanges[z].from + 165, 'portico', -1.85, { lines: [SIGN_DESTS[z][1], zoneRanges[(z+1)%zoneRanges.length].name] });
   }
   // Viadutos: Forquilha (2), Guajajara (1), entrada do Centro (1)
-  addSprite(zoneRanges[9].from + 60, 'viaduto', 0, {});
-  addSprite(zoneRanges[9].from + 150, 'viaduto', 0, {});
-  addSprite(zoneRanges[7].from + 110, 'viaduto', 0, {});
-  addSprite(zoneRanges[12].from + 40, 'viaduto', 0, {});
+  addSprite(zoneRanges[17].from + 60, 'viaduto', 0, {});
+  addSprite(zoneRanges[17].from + 150, 'viaduto', 0, {});
+  addSprite(zoneRanges[12].from + 110, 'viaduto', 0, {});
+  addSprite(zoneRanges[21].from + 40, 'viaduto', 0, {});
+  addSprite(zoneRanges[28].from + 40, 'viaduto', 0, {}); // entrada do Centro (Rota 3)
   // Blitz: cones fechando faixa + viatura parada (Guajajara, Forquilha, Vinhais)
-  placeBlitz(zoneRanges[7].from + 150, 0.62);
-  placeBlitz(zoneRanges[9].from + 105, -0.62);
+  placeBlitz(zoneRanges[12].from + 150, 0.62);
+  placeBlitz(zoneRanges[17].from + 105, -0.62);
   placeBlitz(zoneRanges[4].from + 130, 0.62);
-  placeBlitz(zoneRanges[10].from + 90, -0.62);
+  placeBlitz(zoneRanges[20].from + 90, -0.62);
+  placeBlitz(zoneRanges[24].from + 130, 0.62); // Vinhais da Rota 3
   // Guarda municipal em cruzamentos com faixa de pedestre
   placeGuard(zoneRanges[3].from + 100);
-  placeGuard(zoneRanges[8].from + 120);
-  placeGuard(zoneRanges[12].from + 130);
+  placeGuard(zoneRanges[13].from + 120);
+  placeGuard(zoneRanges[17].from + 205); // Forquilha movimentada
+  placeGuard(zoneRanges[21].from + 130);
+  placeGuard(zoneRanges[28].from + 130); // Centro da Rota 3
   // Lombadas (Turu, Cidade Operária, Maiobão)
-  [zoneRanges[5].from+80, zoneRanges[5].from+170, zoneRanges[10].from+150, zoneRanges[11].from+110].forEach(function(si){
+  [zoneRanges[5].from+80, zoneRanges[5].from+170, zoneRanges[14].from+80, zoneRanges[20].from+150, zoneRanges[19].from+110].forEach(function(si){
     segments[si].lombada = true;
   });
 
-  /* ----- Maximus Hamburgueria na largada (só nome, sem logo de terceiro) ----- */
-  addSprite(16, 'maximus', 2.35, {});
-  addSprite(30, 'maximus', -2.35, {});
+  /* ----- Maximus Hamburgueria nas largadas das 3 saídas (só nome) -----
+     As 3 saídas largam da Maximus no Turu (rotas pra Península,
+     pra Cidade Operária e pro Centro). */
+  [5, 14, 22].forEach(function(zi){
+    addSprite(zoneRanges[zi].from + 16, 'maximus', 2.35, {});
+    addSprite(zoneRanges[zi].from + 30, 'maximus', -2.35, {});
+  });
 
   /* ----- trânsito ----- */
   var totalCars = 90;
@@ -578,6 +869,15 @@ function buildTrack(){
     if(type==='onibus'){ car.speed = maxSpeed*0.17; car.offset = 0.62; }
     if(type==='caminhao'){ car.speed = maxSpeed*0.15; }
     cars.push(car);
+  }
+  // Forquilha movimentada (Sales): ônibus garantidos no trecho do viaduto
+  for(i=0;i<5;i++){
+    cars.push({
+      offset: i%2 ? 0.62 : -0.62,
+      z: (zoneRanges[17].from + 35 + i*48) * segmentLength,
+      speed: maxSpeed * 0.17, type:'onibus', color: choice(CAR_COLORS),
+      percent:0, passed:false, laneTimer: rand(2,7), targetOffset:null, seed: 900+i*17
+    });
   }
   resetSprites();
   for(i=0;i<cars.length;i++) findSegment(cars[i].z).cars.push(cars[i]);
@@ -614,7 +914,8 @@ function zoneAt(segIndex){
 /* ---------- estado do jogo ---------- */
 var state = 'menu'; // menu (tela 1) | pick (tela 2) | playing (tela 3) | over
 var position = 0, playerX = 0, speed = 0;
-var earnings = 0, timeLeft = 60, distance = 0, deliveries = 0, nearMisses = 0, serpentSeen = 0; // earnings = faturamento do entregador em R$
+var SAIDA_SECS = 65; // 50s + 15s pedidos pelo Sales em 16/12
+var earnings = 0, timeLeft = SAIDA_SECS, distance = 0, deliveries = 0, nearMisses = 0, serpentSeen = 0; // earnings = faturamento do entregador em R$
 var combo = 0, comboTimer = 0;
 var heat = 0;                 // estrelas de procurado 0..5
 var policeDist = 100;         // 100 = longe, 0 = alcançou
@@ -630,30 +931,206 @@ var best = parseInt(localStorage.getItem('entregaTurboBestBRL') || '0', 10) || 0
 var turboCharge = 50, turboHeld = false, turboOn = false;
 var wheelieHeld = false, wheelieAmt = 0, wheelieTime = 0, wheelieAcc = 0;
 var policeReason = '', blitzCooldown = 0, cleanTime = 0;
+var policeCooldown = 0; // respiro sem nova perseguição após uma terminar (Sales: polícia aparece demais)
+var lastWarn15 = false, lastWarn10 = false, finishTimer = null; // chegada anunciada
+/* Noite de motoboy de verdade (Sales 16/12): 3 SAÍDAS por noite.
+   Cada saída é uma corrida; entre elas volta pra loja; só depois da
+   3ª vem o fechamento do caixa e o registro ÚNICO no ranking. */
+var TOTAL_SAIDAS = 3;
+var night = null; // acumulador da noite {saida,deliveries,hot,morno,frio,tips,earnings,distance,serpent,products,saidas[],registered}
+var pickMode = 'night'; // night = noite nova | next = próxima saída (pode trocar produto)
+function newNight(){ return { saida:1, deliveries:0, hot:0, morno:0, frio:0, tips:0,
+  earnings:0, distance:0, serpent:0, products:{}, saidas:[], countedSaida:0 }; }
 /* Produtos da Maximus: nome e tempo de esfriar mudam; valor da entrega é igual para todos.
    Faturamento do entregador em reais: entrega fixa R$ 15 + gorjeta por temperatura (quente R$ 5, morno R$ 3, frio R$ 1, gelado R$ 0). Quente = R$ 20.
    coolSecs = segundos até esfriar por completo; speed/steer = física simples;
    crashHeat = quanto perde na batida; wheelieHeat = perda por segundo empinando. */
 var PRODUCTS = {
-  dogburger:{ id:'dogburger', name:'Dog Burger', emoji:'🍔', coolSecs:34, speed:0.98, steer:0.97, crashHeat:10, wheelieHeat:0.6,
+  dogburger:{ id:'dogburger', name:'Dog Burger', item:'Dog Burger', emoji:'🍔', coolSecs:34, speed:0.98, steer:0.97, crashHeat:10, wheelieHeat:0.6,
            fresh:'Quente', mid:'Morno', low:'Frio', zero:'Gelado!', zeroMsg:'🍔 Corre! O molho tá vazando!', verb:'esfriar' },
-  espaguete:{ id:'espaguete', name:'Espaguete', emoji:'🍝', coolSecs:50, speed:0.88, steer:0.85, crashHeat:5,  wheelieHeat:0,
+  espaguete:{ id:'espaguete', name:'Espaguete', item:'Espaguete Max Home', emoji:'🍝', coolSecs:50, speed:0.88, steer:0.85, crashHeat:5,  wheelieHeat:0,
            fresh:'Fumegando', mid:'Morno', low:'Frio', zero:'Gelado!', zeroMsg:'🍝 Corre! Entrega pra salvar a gorjeta!', verb:'esfriar' },
-  pastel:   { id:'pastel', name:'Pastel', emoji:'🥟', coolSecs:28, speed:1.02, steer:1.01, crashHeat:14, wheelieHeat:1.4,
+  pastel:   { id:'pastel', name:'Pastel', item:'Pastel de Carne', emoji:'🥟', coolSecs:28, speed:1.02, steer:1.01, crashHeat:14, wheelieHeat:1.4,
            fresh:'Crocante', mid:'Murchando', low:'Murcho', zero:'Sem crocância!', zeroMsg:'🥟 Corre! Salva a crocância!', verb:'murchar' },
-  caldo:    { id:'caldo', name:'Caldo', emoji:'🍲', coolSecs:40, speed:0.96, steer:0.94, crashHeat:16, wheelieHeat:3.0,
+  caldo:    { id:'caldo', name:'Caldo', item:'Caldo de Macaxeira com Carne de Sol', emoji:'🍲', coolSecs:40, speed:0.96, steer:0.94, crashHeat:16, wheelieHeat:3.0,
            fresh:'Fumegando', mid:'Morno', low:'Frio', zero:'Gelado!', zeroMsg:'🍲 Corre! Não derrama o caldo!', verb:'esfriar' }
 };
 var selectedProduct = PRODUCTS.dogburger;
 try{ var savedProd = localStorage.getItem('maximusProduto'); if(PRODUCTS[savedProd]) selectedProduct = PRODUCTS[savedProd]; }catch(e){}
-/* Pedido Maximus: coleta -> entrega antes de esfriar/derreter */
-var orderPhase = 'entrega'; // entrega (com o produto) | coleta (buscar na Maximus)
+/* Fluxo do Sales: dentro da saída são VÁRIAS entregas seguidas,
+   sem parar/voltar pra Maximus no meio. A tela do celular
+   "Aceitar entrega" (pausa de leitura) só aparece na largada
+   de cada saída; entre entregas, próximo cliente direto. */
+var orderPhase = 'entrega'; // sempre entrega durante a saída
 var productHeat = 100;       // 100 = saiu quente, 0 = gelado
 var hotDeliveries = 0, coldDeliveries = 0;
 var quenteCount = 0, mornoCount = 0, frioCount = 0; // conta clara do resumo
 var tips = 0, deliveryEarnings = 0, deliverySceneTimer = null; // tudo em R$
 var targetSeg = 0, targetLane = 0, targetStartDist = 1, targetSprite = null, prevTargetRemain = 9999;
 var targetLaneOk = false; // esteve na faixa do cliente na aproximação (não perde a entrega num frame rápido)
+var deliveryZoneName = '', lastDeliveryZoneName = ''; // bairro da entrega atual / anterior (muda a cada entrega)
+/* ROTAS do Sales (mapas dele): as 3 saídas saem da Maximus no Turu
+   e entregam ao longo do caminho até o destino final marcado.
+   zoneIdx fixa o trecho exato de cada entrega (bairros repetidos no
+   circuito, como Turu/Havan/Vinhais/Centro, não confundem a rota). */
+var ROUTES = {
+  1:{ n:1, origin:'Turu', destination:'Península',
+      targets:['Habitacional Turu', "Olho d'Água", 'Parque Shalom', 'Av. dos Holandeses', 'Península'],
+      zoneIdx:[6, 7, 8, 9, 10],
+      labels:['HAB. TURU', "OLHO D'ÁGUA", 'PQ. SHALOM', 'HOLANDESES'] },
+  2:{ n:2, origin:'Turu', destination:'Cidade Operária',
+      targets:['IPEM Turu', 'COHAB', 'Forquilha', 'Maiobinha', 'Maiobão', 'Cidade Operária'],
+      zoneIdx:[15, 16, 17, 18, 19, 20],
+      labels:['IPEM TURU', 'COHAB', 'FORQUILHA', 'MAIOBINHA', 'MAIOBÃO'] },
+  3:{ n:3, origin:'Turu', destination:'Centro',
+      targets:['Havan', 'Vinhais', 'Bequimão', 'Monte Castelo', 'Liberdade', 'Centro Histórico'],
+      zoneIdx:[23, 24, 25, 26, 27, 28],
+      labels:['HAVAN', 'VINHAIS', 'BEQUIMÃO', 'MONTE CASTELO', 'LIBERDADE'] }
+};
+var currentRoute = null;
+var routeStep = -1; // índice em currentRoute.targets; -1 = saída sem rota fixa
+var arrivalBannerTimer = null;
+var routeArrivalTimer = 0; // pausa de chegada no destino antes de fechar a saída
+var deliveryPause = 0; // segundos restantes do anúncio produto+bairro (relógio parado)
+var DELIVERY_PAUSE_SECS = 2.6;
+var deliveryFly = 0, deliveryFlying = false; // celular ampliado encolhendo de volta pro canto
+var phoneHomeRect = null; // lugar do celularzinho lateral (origem/destino do voo)
+var DELIVERY_FLY_SECS = 0.62;
+var currentZoneName = ''; // bairro onde a moto está agora (placa ao cruzar a divisa)
+var zoneBannerTimer = null, pendingZoneBanner = '';
+function zoneArticle(name){
+  return {'Litorânea':'a','Lagoa da Jansen':'a','Havan':'a','Renascença':'o','Vinhais':'o','Turu':'o','Habitacional Turu':'o',"Olho d'Água":'o','Parque Shalom':'o','Av. dos Holandeses':'a','Península':'a','Araçagi':'o','Guajajara':'a','São Cristóvão':'o','IPEM Turu':'o','COHAB':'a','Forquilha':'a','Maiobinha':'a','Maiobão':'o','Cidade Operária':'a','Bequimão':'o','Monte Castelo':'o','Liberdade':'a','Centro Histórico':'o','Centro':'o'}[name] || 'o';
+}
+function zoneByName(name){
+  for(var i=0;i<ZONES.length;i++) if(ZONES[i].name === name) return ZONES[i];
+  return ZONES[0];
+}
+function deliveryAnnouncementText(){
+  return '🛵 Entrega de ' + selectedProduct.name.toUpperCase() + ' — bairro ' + deliveryZoneName + '!';
+}
+function resetDeliveryBanner(){
+  var phone = $('phone');
+  phone.classList.remove('big');
+  phone.style.left = phone.style.top = phone.style.transform = '';
+  phone.style.transition = phone.style.transformOrigin = '';
+  deliveryFly = 0; deliveryFlying = false;
+}
+function hideDeliveryBanner(){ resetDeliveryBanner(); }
+/* Fim da leitura: a tela do celular encolhe e voa de volta pro canto
+   (FLIP invertido: anima só transform a partir do tamanho grande).
+   Ao pousar, a classe .big sai e ele volta a ser o minimapa. */
+function startDeliveryBannerFly(){
+  var phone = $('phone');
+  var cur = phone.getBoundingClientRect();
+  var to = phoneHomeRect;
+  if(!cur.width || !to || !to.width){ finishDeliveryBannerFly(); return; }
+  var scale = to.width / cur.width;
+  phone.style.transformOrigin = 'top left';
+  phone.style.transition = 'transform ' + DELIVERY_FLY_SECS + 's cubic-bezier(.22,.9,.28,1)';
+  void phone.offsetWidth;
+  phone.style.transform = 'translate(' + (to.left - cur.left) + 'px,' + (to.top - cur.top) + 'px) scale(' + scale + ')';
+  deliveryFlying = true; deliveryFly = DELIVERY_FLY_SECS;
+}
+/* Duas formas de sair da tela de aceitar (Sales 23:38): sozinha após
+   DELIVERY_PAUSE_SECS de leitura, ou na hora ao tocar em ACEITAR
+   ENTREGA — encerra a pausa, o celular voa pro canto e a corrida larga.
+   Clique fora não faz nada nem trava: só o botão recebe ponteiro. */
+function acceptDeliveryNow(){
+  if(state !== 'playing' || deliveryFlying || deliveryPause <= 0) return;
+  if(!$('phone').classList.contains('big')) return;
+  deliveryPause = 0;
+  vibrate(15);
+  startDeliveryBannerFly();
+}
+function finishDeliveryBannerFly(){
+  hideDeliveryBanner(); // pousou no canto: minimapa de novo, sem salto
+  if(pendingZoneBanner && pendingZoneBanner === currentZoneName) showZoneBanner(pendingZoneBanner);
+  pendingZoneBanner = '';
+  beep(784,0.12,'triangle',0.055); // apito de largada depois da leitura
+}
+function hideZoneBanner(){
+  if(zoneBannerTimer){ clearTimeout(zoneBannerTimer); zoneBannerTimer = null; }
+  $('zoneBanner').classList.add('hidden');
+}
+/* Chegada final da rota (Sales): faixa verde menor só no destino;
+   sem faixa de aproximação/"chegando" poluindo o topo. */
+function hideArrivalBanner(){
+  if(arrivalBannerTimer){ clearTimeout(arrivalBannerTimer); arrivalBannerTimer = null; }
+  $('arrivalBanner').classList.add('hidden');
+}
+function showArrivalBanner(text, ms){
+  var el = $('arrivalBanner');
+  el.textContent = text;
+  el.classList.remove('hidden');
+  el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+  if(arrivalBannerTimer) clearTimeout(arrivalBannerTimer);
+  arrivalBannerTimer = setTimeout(function(){ arrivalBannerTimer = null; el.classList.add('hidden'); }, ms || 1900);
+}
+function showZoneBanner(name){
+  var el = $('zoneBanner');
+  el.textContent = '📍 Você está no bairro: ' + name;
+  el.classList.remove('hidden');
+  el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+  if(zoneBannerTimer) clearTimeout(zoneBannerTimer);
+  zoneBannerTimer = setTimeout(function(){ zoneBannerTimer = null; el.classList.add('hidden'); }, 1900);
+}
+/* Próxima entrega dentro da saída: anúncio rápido produto+bairro,
+   SEM parar — relógio, temperatura e corrida seguem correndo. */
+function announceNextDeliveryQuick(){
+  var el = $('zoneBanner');
+  el.textContent = '🛵 Próxima: ' + selectedProduct.emoji + ' ' + selectedProduct.name.toUpperCase() + ' — ' + deliveryZoneName + '!';
+  el.classList.remove('hidden');
+  el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+  if(zoneBannerTimer) clearTimeout(zoneBannerTimer);
+  zoneBannerTimer = setTimeout(function(){ zoneBannerTimer = null; el.classList.add('hidden'); }, 1900);
+}
+function checkZoneArrival(playerSegment){
+  var name = zoneAt(playerSegment.index);
+  if(!currentZoneName){ currentZoneName = name; return; }
+  if(name === currentZoneName) return;
+  currentZoneName = name;
+  if(state !== 'playing') return;
+  if(deliveryPause > 0 || deliveryFlying){ pendingZoneBanner = name; return; } // não compete com a tela do celular
+  showZoneBanner(name);
+}
+/* Só na largada de cada saída: pausa breve de leitura (Sales). A moto
+   desacelera até parar/devagar e NADA pune o jogador durante a faixa:
+   relógio, temperatura, polícia e trânsito ficam congelados. */
+function announceDeliveryZone(){
+  var phone = $('phone');
+  hideZoneBanner(); pendingZoneBanner = '';
+  resetDeliveryBanner();
+  phone.classList.remove('hidden');
+  phoneHomeRect = phone.getBoundingClientRect(); // canto de onde ele sai / pra onde volta
+  // tela do app de entrega (Sales): nova entrega, produto e bairro
+  var now = new Date();
+  $('phoneClock').textContent = ('0'+now.getHours()).slice(-2) + ':' + ('0'+now.getMinutes()).slice(-2);
+  $('phoneNewMain').textContent = selectedProduct.emoji + ' ' + selectedProduct.name.toUpperCase();
+  $('phoneStatus').textContent = selectedProduct.emoji + ' Entregar ' + selectedProduct.name;
+  $('phoneNewSub').textContent = currentRoute
+    ? '🛵 Rota: Turu → ' + currentRoute.destination + ' • Saída ' + (night ? night.saida : 1) + '/' + TOTAL_SAIDAS
+    : '📍 Bairro ' + deliveryZoneName
+      + ' • Saída ' + (night ? night.saida : 1) + '/' + TOTAL_SAIDAS;
+  phone.classList.add('big');
+  var bigW = Math.min(window.innerWidth * 0.84, 350);
+  phone.style.left = Math.round((window.innerWidth - bigW) / 2) + 'px';
+  phone.style.top = Math.max(64, Math.round(window.innerHeight * 0.07)) + 'px';
+  var cur = phone.getBoundingClientRect();
+  drawRouteMap($('phoneMap'), targetStartDist, true); // rota Maximus -> cliente na tela grande
+  if(phoneHomeRect.width && cur.width){
+    // nasce no canto, no tamanho do celularzinho, e cresce pro centro
+    var scale = phoneHomeRect.width / cur.width;
+    phone.style.transformOrigin = 'top left';
+    phone.style.transition = 'none';
+    phone.style.transform = 'translate(' + (phoneHomeRect.left - cur.left) + 'px,'
+      + (phoneHomeRect.top - cur.top) + 'px) scale(' + scale + ')';
+    void phone.offsetWidth;
+    phone.style.transition = 'transform .55s cubic-bezier(.22,.9,.28,1)';
+    phone.style.transform = 'none';
+  }
+  deliveryPause = DELIVERY_PAUSE_SECS;
+  turboOn = false; wheelieHeld = false;
+}
 var phoneMapTimer = 0;
 var keys = { left:false, right:false };
 var touch = { left:false, right:false };
@@ -786,23 +1263,161 @@ function beep(freq, dur, type, vol){
   }catch(e){}
 }
 
+/* ---------- música das telas iniciais (WebAudio, sem arquivo) ----------
+   Tema ORIGINAL animado de corrida retrô (espírito SNES): synth rápido,
+   baixo pulsante, arpejos, melodia própria e bateria sintetizada.
+   Só nas telas de início/escolha e no resumo. Começa após a primeira
+   interação (política do navegador), para ao largar (moto assume). */
+var music = { on:true, timer:null, step:0, gain:null, started:false, unlocking:false };
+try{ music.on = localStorage.getItem('maximusMusica') !== '0'; }catch(e){}
+function musicNote(freq, dur, vol, type){
+  if(!audio.ctx || !music.gain) return;
+  var ac = audio.ctx, t = ac.currentTime;
+  var o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || 'square'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(music.gain);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function musicDrum(kind){
+  if(!audio.ctx || !music.gain) return;
+  var ac = audio.ctx, t = ac.currentTime;
+  if(kind === 'kick'){
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(150, t);
+    o.frequency.exponentialRampToValueAtTime(48, t + 0.11);
+    g.gain.setValueAtTime(0.16, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+    o.connect(g); g.connect(music.gain); o.start(t); o.stop(t + 0.15);
+    return;
+  }
+  var dur = kind === 'snare' ? 0.09 : 0.035;
+  var len = Math.max(1, Math.floor(ac.sampleRate * dur));
+  var buf = ac.createBuffer(1, len, ac.sampleRate);
+  var data = buf.getChannelData(0);
+  for(var i=0;i<len;i++) data[i] = (Math.random()*2-1) * (1 - i/len);
+  var src = ac.createBufferSource(); src.buffer = buf;
+  var f = ac.createBiquadFilter(); f.type = 'highpass';
+  f.frequency.value = kind === 'snare' ? 1400 : 6500;
+  var ng = ac.createGain();
+  ng.gain.setValueAtTime(kind === 'snare' ? 0.075 : 0.028, t);
+  ng.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(f); f.connect(ng); ng.connect(music.gain);
+  src.start(t); src.stop(t + dur + 0.02);
+}
+function musicTick(){
+  if(!audio.ctx || audio.muted || !music.on) return;
+  // 64 semicolcheias = 4 compassos. Progressão Am–F–C–G, melodia original.
+  var roots  = [110.00, 87.31, 130.81, 98.00];              // A2 F2 C3 G2
+  var chords = [ [220.00,261.63,329.63,440.00],               // Am
+                 [174.61,220.00,261.63,349.23],               // F
+                 [261.63,329.63,392.00,523.25],               // C
+                 [196.00,246.94,293.66,392.00] ];             // G
+  // Melodia própria (MIDI; 0 = pausa), uma nota por semicolcheia.
+  var lead = [
+    76,0,72,74, 76,0,79,76, 74,72,74,0, 71,0,72,0,   // Am
+    77,0,76,74, 72,0,74,77, 81,0,79,77, 76,74,72,0,   // F
+    79,0,76,79, 84,0,79,76, 77,76,74,72, 74,0,76,0,   // C
+    74,0,71,74, 79,0,74,71, 72,74,76,74, 71,0,0,0     // G -> volta pro Am
+  ];
+  var step = music.step % 64;
+  var bar = Math.floor(step / 16), pos = step % 16;
+  var root = roots[bar], chord = chords[bar];
+
+  // Bateria retrô: bumbo marcando, caixa no contratempo, chimbal correndo.
+  if(pos === 0 || pos === 8 || pos === 10) musicDrum('kick');
+  if(pos === 4 || pos === 12) musicDrum('snare');
+  if(pos % 2 === 0) musicDrum('hat');
+
+  // Baixo pulsante em colcheias: raiz, oitava e quinta empurrando a corrida.
+  if(pos % 2 === 0){
+    var bassMult = [1,1,2,1, 1,1,1.5,2][pos/2];
+    musicNote(root * bassMult, 0.16, 0.085, 'triangle');
+    musicNote(root * bassMult, 0.10, 0.028, 'square');
+  }
+
+  // Arpejo rápido subindo e descendo o acorde.
+  var arp = [0,1,2,3,2,1,2,3,0,1,2,3,2,3,2,1][pos];
+  musicNote(chord[arp] * 2, 0.13, 0.020, 'square');
+
+  // Melodia principal em onda quadrada, com um brilho oitava acima bem leve.
+  var midi = lead[step];
+  if(midi){
+    var freq = 440 * Math.pow(2, (midi - 69) / 12);
+    musicNote(freq, 0.24, 0.052, 'square');
+    musicNote(freq * 2, 0.16, 0.010, 'triangle');
+  }
+  music.step++;
+}
+function refreshMusicBtn(){
+  var b = $('btnMusic');
+  b.classList.toggle('off', !music.on);
+  // Pulsando = convite: música ligada mas ainda não começou (autoplay
+  // bloqueado). Para de pulsar assim que o tema entra de verdade.
+  b.classList.toggle('invite', music.on && !music.started && !audio.muted);
+  b.textContent = music.on ? '🎵' : '🔇';
+}
+function startMusic(){
+  if(!music.on || audio.muted || state === 'playing'){ refreshMusicBtn(); return; }
+  initAudio();
+  if(!audio.ctx){ refreshMusicBtn(); return; }
+  var begin = function(){
+    if(!music.on || audio.muted || state === 'playing') return;
+    if(!music.gain){ music.gain = audio.ctx.createGain(); music.gain.gain.value = 0.95; music.gain.connect(audio.master); }
+    music.started = true;
+    refreshMusicBtn();
+    if(music.timer) return;
+    musicTick();
+    music.timer = setInterval(musicTick, 148); // semicolcheias a ~101 bpm: loop de ~9,5s
+  };
+  if(audio.ctx.state === 'running'){ begin(); return; }
+  // Contexto suspenso (autoplay bloqueado): NÃO agenda notas no escuro.
+  // Pede resume e só começa quando o navegador liberar de verdade;
+  // se recusar, o próximo toque tenta de novo (listener não é "once").
+  if(music.unlocking) return;
+  music.unlocking = true;
+  try{
+    var p = audio.ctx.resume();
+    if(p && p.then) p.then(function(){ music.unlocking = false; if(audio.ctx.state === 'running') begin(); else refreshMusicBtn(); },
+                            function(){ music.unlocking = false; refreshMusicBtn(); });
+    else { music.unlocking = false; if(audio.ctx.state === 'running') begin(); }
+  }catch(e){ music.unlocking = false; refreshMusicBtn(); }
+}
+function stopMusic(){ if(music.timer){ clearInterval(music.timer); music.timer = null; } }
+
 /* ---------- entrada ---------- */
-function bindHold(el, prop){
-  var on = function(e){ e.preventDefault(); e.stopPropagation(); touch[prop] = true; };
-  var off = function(e){ e.preventDefault(); e.stopPropagation(); touch[prop] = false; };
+/* Botões de corrida: captura do ponteiro + preventDefault em tudo, pra o
+   toque não virar gesto do navegador Android (voltar/minimizar). Os botões
+   também ficam afastados das bordas no CSS. */
+function bindPress(el, set){
+  var on = function(e){
+    e.preventDefault(); e.stopPropagation();
+    try{ el.setPointerCapture(e.pointerId); }catch(err){}
+    set(true);
+  };
+  var off = function(e){ e.preventDefault(); e.stopPropagation(); set(false); };
   el.addEventListener('pointerdown', on);
   el.addEventListener('pointerup', off);
   el.addEventListener('pointercancel', off);
-  el.addEventListener('pointerleave', off);
+  el.addEventListener('lostpointercapture', function(){ set(false); });
+  // Safari/Android antigos: segura o toque sem rolar/minimizar
+  ['touchstart','touchmove','touchend','touchcancel'].forEach(function(type){
+    el.addEventListener(type, function(e){ e.preventDefault(); e.stopPropagation(); }, { passive:false });
+  });
+  el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 }
-bindHold($('btnLeft'), 'left'); bindHold($('btnRight'), 'right');
-function bindAction(el, prop){
-  var on=function(e){ e.preventDefault(); e.stopPropagation(); window[prop]=true; };
-  var off=function(e){ e.preventDefault(); e.stopPropagation(); window[prop]=false; };
-  el.addEventListener('pointerdown',on); el.addEventListener('pointerup',off);
-  el.addEventListener('pointercancel',off); el.addEventListener('pointerleave',off);
-}
-bindAction($('btnTurbo'),'turboHeld'); bindAction($('btnWheelie'),'wheelieHeld');
+bindPress($('btnLeft'), function(v){ touch.left = v; });
+bindPress($('btnRight'), function(v){ touch.right = v; });
+bindPress($('btnTurbo'), function(v){ turboHeld = v; });
+bindPress($('btnWheelie'), function(v){ wheelieHeld = v; });
+$('phoneAccept').addEventListener('click', function(e){
+  e.preventDefault(); e.stopPropagation();
+  initAudio();
+  acceptDeliveryNow();
+});
 window.addEventListener('keydown', function(e){
   if(e.key === 'ArrowLeft' || e.key === 'a') keys.left = true;
   if(e.key === 'ArrowRight' || e.key === 'd') keys.right = true;
@@ -811,9 +1426,10 @@ window.addEventListener('keydown', function(e){
   if((e.key === ' ' || e.key === 'Enter')){
     if(state === 'menu') showPick();
     else if(state === 'pick') tryRun();
+    else if(state === 'return') nextSaida();
     else if(state === 'over') startGame();
   }
-  if(e.key === 'Escape' && state === 'pick') showMenu();
+  if(e.key === 'Escape' && state === 'pick'){ if(pickMode === 'next') showReturnShop(); else showMenu(); }
 });
 window.addEventListener('keyup', function(e){
   if(e.key === 'ArrowLeft' || e.key === 'a') keys.left = false;
@@ -825,7 +1441,31 @@ $('btnMute').addEventListener('click', function(e){
   e.stopPropagation(); initAudio();
   audio.muted = !audio.muted;
   $('btnMute').textContent = audio.muted ? '🔇' : '🔊';
+  if(audio.muted) stopMusic(); else startMusic();
 });
+$('btnMusic').addEventListener('click', function(e){
+  e.stopPropagation(); initAudio();
+  // Primeiro toque com a música ainda sem tocar = LIGAR (não desligar):
+  // é o gesto que desbloqueia o áudio. Só alterna depois que já tocou.
+  if(music.on && !music.started){ startMusic(); return; }
+  music.on = !music.on;
+  try{ localStorage.setItem('maximusMusica', music.on ? '1' : '0'); }catch(err){}
+  refreshMusicBtn();
+  if(music.on) startMusic(); else stopMusic();
+});
+refreshMusicBtn();
+// Desbloqueio do áudio: QUALQUER primeiro toque/clique/tecla em qualquer
+// lugar da tela liga o tema. Capture=true pra ouvir antes dos botões que
+// param a propagação; NÃO é "once" — se o navegador recusar o resume,
+// o próximo toque tenta de novo, até a música começar de verdade.
+function unlockMusic(){ if(!music.started) startMusic(); }
+['pointerdown','touchstart','touchend','click','keydown'].forEach(function(type){
+  window.addEventListener(type, unlockMusic, { capture:true, passive:true });
+});
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) unlockMusic(); });
+window.addEventListener('focus', unlockMusic);
+// Se o navegador permitir autoplay (interação prévia no site), toca sozinha.
+startMusic();
 var productChosen = false; // sem selecionar a entrega, não corre
 function refreshProductCards(){
   var cards = document.querySelectorAll('.prodCard');
@@ -842,7 +1482,7 @@ function tryRun(){
     vibrate([40,40,40]); beep(220,0.12,'square',0.05);
     return;
   }
-  startGame();
+  if(pickMode === 'next') startSaida(); else startGame();
 }
 (function(){
   var cards = document.querySelectorAll('.prodCard');
@@ -858,79 +1498,208 @@ function tryRun(){
   refreshProductCards();
 })();
 function showMenu(){
-  state = 'menu';
-  $('pick').classList.add('hidden'); $('gameover').classList.add('hidden');
+  state = 'menu'; pickMode = 'night';
+  if(finishTimer){ clearTimeout(finishTimer); finishTimer = null; }
+  $('finishBanner').classList.add('hidden');
+  deliveryPause = 0; hideDeliveryBanner(); hideZoneBanner();
+  $('pick').classList.add('hidden'); $('gameover').classList.add('hidden'); $('returnShop').classList.add('hidden');
   $('menu').classList.remove('hidden');
+  $('orderTop').classList.add('hidden'); $('orderTop').classList.remove('locked'); $('btnMusic').classList.remove('hidden');
+  startMusic();
 }
-function showPick(){
-  initAudio(); state = 'pick'; productChosen = false; refreshProductCards();
-  $('menu').classList.add('hidden'); $('gameover').classList.add('hidden');
+function showPick(mode){
+  initAudio(); state = 'pick'; pickMode = (mode === 'next' && night) ? 'next' : 'night';
+  productChosen = false; refreshProductCards();
+  $('pickTitle').textContent = pickMode === 'next'
+    ? '🛵 Saída ' + night.saida + ' de ' + TOTAL_SAIDAS + ' — escolhe o produto'
+    : '🍽️ Escolhe o produto que tu vai entregar';
+  if(finishTimer){ clearTimeout(finishTimer); finishTimer = null; }
+  $('finishBanner').classList.add('hidden');
+  deliveryPause = 0; hideDeliveryBanner(); hideZoneBanner();
+  $('menu').classList.add('hidden'); $('gameover').classList.add('hidden'); $('returnShop').classList.add('hidden');
   $('pick').classList.remove('hidden');
+  $('orderTop').classList.remove('hidden','locked'); $('btnMusic').classList.remove('hidden');
+  startMusic();
 }
-$('btnPlay').addEventListener('click', showPick);
+$('btnPlay').addEventListener('click', function(){ showPick('night'); });
 $('btnRun').addEventListener('click', tryRun);
-$('btnBack').addEventListener('click', showMenu);
+$('btnBack').addEventListener('click', function(){ if(pickMode === 'next') showReturnShop(); else showMenu(); });
 $('btnAgain').addEventListener('click', startGame);
-$('btnChangeProduct').addEventListener('click', showPick);
+$('btnChangeProduct').addEventListener('click', function(){ showPick('night'); });
+$('btnNextSaida').addEventListener('click', nextSaida);
+$('btnReturnPick').addEventListener('click', function(){ showPick('next'); });
+$('btnReturnHome').addEventListener('click', showMenu);
 $('btnHome').addEventListener('click', showMenu);
+var orderEndUnlockTimer = null;
+$('btnOrderEnd').addEventListener('click', function(e){ if(this.classList.contains('locked')) e.preventDefault(); });
+$('orderTop').addEventListener('click', function(e){ if(this.classList.contains('locked')) e.preventDefault(); });
 
-function startGame(){
+function startGame(){ // noite nova: zera o caixa e larga a saída 1
+  night = newNight(); pickMode = 'night';
+  startSaida();
+}
+function nextSaida(){ // volta pra rua com o mesmo produto
+  if(!night) { startGame(); return; }
+  startSaida();
+}
+function startSaida(){
+  if(!night) night = newNight();
   initAudio();
   buildTrack();
-  position = 0; playerX = 0; speed = 0;
-  earnings = 0; timeLeft = 60; distance = 0; deliveries = 0; nearMisses = 0; serpentSeen = 0;
+  /* ROTAS do Sales: saída 1 Turu -> Península; saída 2 Turu ->
+     Cidade Operária; saída 3 Turu -> Centro (Havan, Vinhais,
+     Bequimão, Monte Castelo, Liberdade). */
+  var startZoneIdx = [5, 14, 22][Math.min(TOTAL_SAIDAS, Math.max(1, night.saida)) - 1];
+  var startSeg = zoneRanges[startZoneIdx].from + 8;
+  position = startSeg * segmentLength; playerX = 0; speed = 0;
+  // largada limpa: nenhum carro colado na frente da moto
+  for(var ci=0; ci<cars.length; ci++){
+    var carSeg = Math.floor(cars[ci].z / segmentLength);
+    var ahead = (carSeg - startSeg + segments.length) % segments.length;
+    if(ahead < 90){
+      var oldSeg = findSegment(cars[ci].z), oi = oldSeg.cars.indexOf(cars[ci]);
+      if(oi >= 0) oldSeg.cars.splice(oi,1);
+      cars[ci].z = ((startSeg + 140 + ci*7) % segments.length) * segmentLength;
+      findSegment(cars[ci].z).cars.push(cars[ci]);
+    }
+  }
+  currentZoneName = ZONES[startZoneIdx].name; pendingZoneBanner = '';
+  earnings = 0; timeLeft = SAIDA_SECS; distance = 0; deliveries = 0; nearMisses = 0; serpentSeen = 0; // saída: 65s, quente +10s
   combo = 0; comboTimer = 0; heat = 0; policeDist = 100; pursuit = false; pursuitVisual = 0; pursuitTimer = 0; pursuitAge = 0;
   shake = 0; invuln = 0; serpentCooldown = 0; floaters = [];
   turboCharge = 50; turboHeld = false; turboOn = false;
-  wheelieHeld = false; wheelieAmt = 0; wheelieTime = 0; policeReason=''; blitzCooldown=0; cleanTime=0;
-  orderPhase = 'entrega'; productHeat = 100; hotDeliveries = 0; coldDeliveries = 0; quenteCount = 0; mornoCount = 0; frioCount = 0; tips = 0; deliveryEarnings = 0; targetSprite = null;
-  newTarget(380, 460); // primeiro cliente mais perto: chega ainda quente
+  wheelieHeld = false; wheelieAmt = 0; wheelieTime = 0; policeReason=''; blitzCooldown=0; cleanTime=0; policeCooldown=0;
+  lastWarn15 = false; lastWarn10 = false;
+  if(finishTimer){ clearTimeout(finishTimer); finishTimer = null; }
+  $('finishBanner').classList.add('hidden');
+  stopMusic(); $('btnMusic').classList.add('hidden'); // largou: som da moto assume
+  $('orderTop').classList.add('hidden'); // corrida limpa, sem botão pulsando
+  productHeat = 100; deliveryZoneName = ''; lastDeliveryZoneName = ''; hotDeliveries = 0; coldDeliveries = 0; quenteCount = 0; mornoCount = 0; frioCount = 0; tips = 0; deliveryEarnings = 0; targetSprite = null;
+  currentRoute = ROUTES[night.saida] || null;
+  routeStep = currentRoute ? 0 : -1; routeArrivalTimer = 0; hideArrivalBanner();
+  newTarget(280, 340); // rotas: 1ª entrega no 1º trecho da rota
   state = 'playing';
   $('menu').classList.add('hidden'); $('pick').classList.add('hidden');
-  $('gameover').classList.add('hidden');
-  $('hud').classList.remove('hidden'); $('targetArrow').classList.remove('hidden'); $('phone').classList.remove('hidden'); $('tempPanel').classList.remove('hidden');
+  $('gameover').classList.add('hidden'); $('returnShop').classList.add('hidden');
+  $('hudSaida').textContent = '🛵 Saída ' + night.saida + '/' + TOTAL_SAIDAS;
+  $('hud').classList.remove('hidden'); $('phone').classList.remove('hidden'); $('tempPanel').classList.remove('hidden');
   ['btnLeft','btnRight','btnTurbo','btnWheelie','turboBarWrap','wheelieBarWrap'].forEach(function(id){ $(id).classList.remove('hidden'); });
-  toast(selectedProduct.emoji + ' ' + selectedProduct.name.toUpperCase() + ' DA MAXIMUS!');
-  floater('🔥 Entregue quente e ganhe gorjeta!', '#ffd60a', true);
+  announceDeliveryZone(); // celular cresce com a entrega, pausa e relógio parado
   beep(523,0.1,'square',0.05); setTimeout(function(){beep(784,0.14,'square',0.05);},110);
 }
-function endGame(reason, shiftEnd){
-  state = 'over'; speed = 0;
-  var newRecord = earnings > best && earnings > 0;
-  if(earnings > best){ best = earnings; try{ localStorage.setItem('entregaTurboBestBRL', String(best)); }catch(e){} }
-  // Fim do relógio é linguagem positiva: entrega feita / turno encerrado, sempre linguagem positiva.
+function showReturnShop(){ // voltou pra loja entre uma saída e outra
+  if(!night || !night.saidas.length){ showMenu(); return; }
+  state = 'return';
+  var last = night.saidas[night.saidas.length-1];
+  $('returnSub').textContent = 'Saída ' + last.n + ' de ' + TOTAL_SAIDAS + ' concluída ✅'
+    + (last.reason ? ' • ' + last.reason : '');
+  $('rcDeliveries').textContent = last.deliveries;
+  $('rcHot').textContent = last.hot;
+  $('rcTips').textContent = fmtBRL(last.tips);
+  $('rcEarnings').textContent = fmtBRL(last.earnings);
+  $('rcNightTotal').textContent = fmtBRL(night.earnings) + ' • ' + night.deliveries
+    + (night.deliveries===1 ? ' entrega' : ' entregas');
+  $('btnNextSaida').textContent = '🛵 SAIR DE NOVO — Saída ' + night.saida + ' de ' + TOTAL_SAIDAS;
+  $('menu').classList.add('hidden'); $('pick').classList.add('hidden'); $('gameover').classList.add('hidden');
+  $('returnShop').classList.remove('hidden');
+  // sem tirar o 'locked': Pedir agora segue travado nos 1,5s do fim da
+  // saída (quem termina apertando os laterais não abre o WhatsApp)
+  $('orderTop').classList.remove('hidden'); $('btnMusic').classList.remove('hidden');
+  startMusic();
+}
+function fillCaixa(reason, shiftEnd){ // fechamento do caixa: total das 3 saídas
+  var newRecord = night.earnings > best && night.earnings > 0;
+  if(night.earnings > best){ best = night.earnings; try{ localStorage.setItem('entregaTurboBestBRL', String(best)); }catch(e){} }
   $('endReason').textContent = shiftEnd
-    ? (deliveries > 0 ? '✅ Entrega efetuada!' : '🌙 Turno encerrado!')
+    ? (night.deliveries > 0 ? '✅ Noite fechada!' : '🌙 Turno encerrado!')
     : reason;
-  var earnedTitle = deliveries > 0 && hotDeliveries >= coldDeliveries && hotDeliveries >= 2;
+  var earnedTitle = night.deliveries > 0 && night.hot >= night.frio && night.hot >= 2;
   var nt = $('nightTitle');
   nt.className = earnedTitle ? '' : 'small';
   nt.innerHTML = earnedTitle
     ? '👑 ENTREGADOR DA NOITE!'
-    : (deliveries > 0 ? 'Mandou bem no turno! Entrega quente pra virar Entregador da Noite 👑' : 'Bora de novo? A próxima entrega sai quentinha! 🔥');
-  $('statDeliveries').textContent = deliveries;
-  $('statHot').textContent = quenteCount;
-  $('statTips').textContent = fmtBRL(tips);
-  $('finalScore').textContent = fmtBRL(earnings);
+    : (night.deliveries > 0 ? 'Mandou bem na noite! Entrega quente pra virar Entregador da Noite 👑' : 'Bora de novo? A próxima entrega sai quentinha! 🔥');
+  var prodParts = [];
+  for(var k in night.products) if(night.products[k] > 0)
+    prodParts.push(k.toUpperCase() + ' • ' + night.products[k]);
+  $('summaryProduct').textContent = prodParts.length ? prodParts.join('  •  ') : '🛵 3 saídas concluídas';
+  $('statDeliveries').textContent = night.deliveries;
+  $('statHot').textContent = night.hot;
+  $('statTips').textContent = fmtBRL(night.tips);
+  $('finalScore').textContent = fmtBRL(night.earnings);
   $('recordLine').innerHTML = newRecord
     ? '<span class="newRecord">🏅 NOVO RECORDE DE FATURAMENTO: ' + fmtBRL(best) + '!</span>'
     : '🏅 Recorde de faturamento: ' + fmtBRL(best);
-  $('nightExtra').innerHTML =
-    selectedProduct.emoji + ' ' + selectedProduct.name +
-    ' • 🔥 quentes: <b>' + quenteCount + '</b> • 😋 mornos: <b>' + mornoCount + '</b> • 🥶 frios: <b>' + frioCount + '</b><br>' +
-    '🛵 Entregas: <b>' + fmtBRL(deliveryEarnings) + '</b> + 💸 gorjetas <b>' + fmtBRL(tips) + '</b> = 🏆 faturamento do entregador <b>' + fmtBRL(earnings) + '</b> • 🛣️ <b>' + (distance/1000).toFixed(1).replace('.',',') + ' km</b>' +
-    (serpentSeen ? ' • 🐍 serpente <b>' + serpentSeen + 'x</b>' : '') +
-    '<br>📍 Parou em: <b>' + zoneAt(findSegment(position+playerZ).index) + '</b>';
-  $('hud').classList.add('hidden'); $('targetArrow').classList.add('hidden'); $('phone').classList.remove('chegando'); $('phone').classList.add('hidden'); $('tempPanel').classList.add('hidden');
+  var saidasTxt = night.saidas.map(function(x){
+    return 'Saída ' + x.n + ': <b>' + fmtBRL(x.earnings) + '</b> (' + x.deliveries + ')';
+  }).join(' • ');
+  $('nightExtra').innerHTML = saidasTxt +
+    '<br>🔥 <b>' + night.hot + '</b> • 😋 <b>' + night.morno + '</b> • 🥶 <b>' + night.frio + '</b>' +
+    ' • 🛣️ <b>' + (night.distance/1000).toFixed(1).replace('.',',') + ' km</b>' +
+    (night.serpent ? ' • 🐍 <b>' + night.serpent + 'x</b>' : '');
+}
+function endGame(reason, shiftEnd){ // fim de UMA saída (não da noite, salvo a 3ª)
+  if(state !== 'playing') return; // tempo + polícia no mesmo frame: conta uma vez só
+  if(!night) night = newNight();
+  speed = 0;
+  var isLast = night.saida >= TOTAL_SAIDAS;
+  if(night.countedSaida !== night.saida){ // acumula a saída no caixa da noite, uma vez
+    night.countedSaida = night.saida;
+    night.saidas.push({ n:night.saida, deliveries:deliveries, hot:quenteCount,
+      tips:tips, earnings:earnings, product:selectedProduct.name,
+      reason: reason || '' });
+    night.deliveries += deliveries; night.hot += quenteCount;
+    night.morno += mornoCount; night.frio += frioCount;
+    night.tips += tips; night.earnings += earnings;
+    night.distance += distance; night.serpent += serpentSeen;
+    if(deliveries > 0) night.products[selectedProduct.emoji + ' ' + selectedProduct.name] =
+      (night.products[selectedProduct.emoji + ' ' + selectedProduct.name] || 0) + deliveries;
+  }
+  deliveryPause = 0; routeArrivalTimer = 0; hideDeliveryBanner(); hideZoneBanner(); hideArrivalBanner(); pendingZoneBanner = '';
+  state = isLast ? 'over' : 'return';
+  if(!isLast) night.saida++; // próxima saída já numerada pro retorno/escolha
+  $('hud').classList.add('hidden'); $('phone').classList.remove('chegando'); $('phone').classList.add('hidden'); $('tempPanel').classList.add('hidden');
   ['btnLeft','btnRight','btnTurbo','btnWheelie','turboBarWrap','wheelieBarWrap'].forEach(function(id){ $(id).classList.add('hidden'); });
   turboHeld = false; wheelieHeld = false; touch.left = false; touch.right = false;
-  $('gameover').classList.remove('hidden');
+  // Chegada anunciada por saída: nada de acabar do nada.
+  $('finishText').textContent = isLast ? '🏁 Fim do turno!' : '🏁 Fim da saída!';
+  $('finishSub').textContent = deliveries > 0
+    ? '🛵 ' + deliveries + (deliveries===1 ? ' entrega' : ' entregas') + ' • ' + fmtBRL(earnings)
+      + (isLast ? ' • 🧾 fechando o caixa…' : ' • 🏪 voltando pra Maximus…')
+    : (isLast ? '🌙 Fechando o caixa…' : '🏪 Voltando pra Maximus…');
+  var fb = $('finishBanner');
+  fb.classList.remove('hidden');
+  var fbt = fb.querySelector('.fbText');
+  fbt.style.animation = 'none'; void fbt.offsetWidth; fbt.style.animation = '';
+  $('orderTop').classList.add('hidden');
+  beep(523,0.12,'triangle',0.06);
+  setTimeout(function(){ beep(659,0.12,'triangle',0.06); },130);
+  setTimeout(function(){ beep(784,0.2,'triangle',0.06); },260);
   vibrate([80,60,120]);
-  maximusRankOnShiftEnd();
+  if(finishTimer) clearTimeout(finishTimer);
+  finishTimer = setTimeout(function(){
+    finishTimer = null;
+    fb.classList.add('hidden');
+    if(state !== 'over' && state !== 'return') return;
+    var ob = $('orderTop');
+    ob.classList.remove('hidden'); ob.classList.add('locked'); ob.setAttribute('aria-disabled','true');
+    if(orderEndUnlockTimer) clearTimeout(orderEndUnlockTimer);
+    orderEndUnlockTimer = setTimeout(function(){ ob.classList.remove('locked'); ob.removeAttribute('aria-disabled'); }, 1500);
+    $('btnMusic').classList.remove('hidden');
+    startMusic(); // música volta nas telas de retorno/caixa, se ligada
+    if(isLast){
+      fillCaixa(reason, shiftEnd);
+      $('gameover').classList.remove('hidden');
+      maximusRankOnShiftEnd(); // registro ÚNICO, com o total da noite
+    } else {
+      showReturnShop(); // sem ranking aqui: só no fechamento do caixa
+    }
+  }, 1500);
 }
 
 /* ---------- atualização ---------- */
 function startPursuit(reason){
+  if(!pursuit && policeCooldown > 0) return; // respiro: sem nova perseguição em sequência
   heat = clamp(Math.max(heat,2)+0.5, 0, 5);
   if(!pursuit){
     // Polícia vem DEPOIS, de longe (pedido do Sales): nasce a 92m, pequena
@@ -966,6 +1735,58 @@ function update(dt){
   if(keys.right || touch.right) steer += 1;
   steerVisual = lerp(steerVisual, steer, Math.min(1, dt*9));
 
+  if(state === 'playing' && routeArrivalTimer > 0){
+    /* Chegou no destino da rota: desacelera curtindo a chegada,
+       relógio e temperatura parados; depois fecha sem corte brusco. */
+    routeArrivalTimer -= dt;
+    turboOn = false; wheelieAmt = clamp(wheelieAmt - dt*3, 0, 1);
+    speed = Math.max(0, speed - maxSpeed*1.15*dt);
+    var arrivalStart = position;
+    position = increase(position, dt * speed, trackLength);
+    skyOffset  = increase(skyOffset,  0.0011 * playerSegment.curve * (position-arrivalStart)/segmentLength, 1);
+    hillOffset = increase(hillOffset, 0.0022 * playerSegment.curve * (position-arrivalStart)/segmentLength, 1);
+    for(var af=floaters.length-1; af>=0; af--){
+      floaters[af].y += floaters[af].vy*dt; floaters[af].life -= dt;
+      if(floaters[af].life <= 0) floaters.splice(af,1);
+    }
+    updateDust(dt); updateAudio(); updateHUD(findSegment(position + playerZ));
+    if(routeArrivalTimer <= 0){
+      routeArrivalTimer = 0;
+      endGame(currentRoute
+        ? '🏁 Rota ' + currentRoute.n + ' concluída: Turu → ' + currentRoute.destination
+        : '', true);
+    }
+    return;
+  }
+
+  if(state === 'playing' && (deliveryPause > 0 || deliveryFlying)){
+    /* Pausa de leitura da tela do celular: moto desacelera até
+       parar/devagar; relógio, temperatura, polícia, trânsito e alvo
+       ficam congelados — ler o anúncio não pune o jogador. */
+    if(deliveryFlying) deliveryFly -= dt; else deliveryPause -= dt;
+    turboOn = false; wheelieAmt = clamp(wheelieAmt - dt*3, 0, 1);
+    speed = Math.max(0, speed - maxSpeed*1.7*dt);
+    var pauseStart = position;
+    position = increase(position, dt * speed, trackLength);
+    skyOffset  = increase(skyOffset,  0.0011 * playerSegment.curve * (position-pauseStart)/segmentLength, 1);
+    hillOffset = increase(hillOffset, 0.0022 * playerSegment.curve * (position-pauseStart)/segmentLength, 1);
+    checkZoneArrival(findSegment(position + playerZ)); // guarda o aviso do bairro pra depois
+    for(var pf=floaters.length-1; pf>=0; pf--){
+      floaters[pf].y += floaters[pf].vy*dt; floaters[pf].life -= dt;
+      if(floaters[pf].life <= 0) floaters.splice(pf,1);
+    }
+    updateDust(dt);
+    updateAudio();
+    updateHUD(findSegment(position + playerZ));
+    if(deliveryFlying && deliveryFly <= 0){
+      finishDeliveryBannerFly(); // celular pousou no canto: corrida libera
+    } else if(!deliveryFlying && deliveryPause <= 0){
+      deliveryPause = 0;
+      startDeliveryBannerFly(); // tela do celular encolhe de volta pro canto
+    }
+    return;
+  }
+
   if(state === 'playing'){
     // TURBO: gasta a barra, acelera forte; barra enche desviando/entregando/empinando
     turboOn = turboHeld && turboCharge > 0 && speedPercent > 0.25;
@@ -979,7 +1800,7 @@ function update(dt){
     if(wheelieHeld && speedPercent > 0.35 && Math.abs(playerX) < 1.06){
       wheelieAmt = clamp(wheelieAmt + dt*2.2, 0, 1);
       wheelieTime += dt;
-      if(orderPhase==='entrega' && selectedProduct.wheelieHeat)
+      if(selectedProduct.wheelieHeat)
         productHeat = Math.max(0, productHeat - dt*selectedProduct.wheelieHeat);
       // empinar é diversão/risco, não fatura (faturamento só da entrega)
       // empinar perto de viatura/blitz = infração
@@ -998,6 +1819,7 @@ function update(dt){
       if(!wheelieHeld) wheelieTime = 0;
     }
     if(blitzCooldown>0) blitzCooldown-=dt;
+    if(policeCooldown>0) policeCooldown-=dt;
     // passar blitz em alta velocidade sem parar = fugiu da blitz
     if(!pursuit && blitzCooldown<=0 && speedPercent>0.62){
       for(var bj=0;bj<blitzSegs.length;bj++){
@@ -1020,6 +1842,18 @@ function update(dt){
     } else bounce = lerp(bounce, 0, dt*8);
 
     timeLeft -= dt;
+    // chegada anunciada: avisa antes de acabar, nada de fim do nada
+    if(!lastWarn15 && timeLeft <= 15 && timeLeft > 10){
+      lastWarn15 = true;
+      toast('🏁 Última entrega!');
+      floater(night && night.saida < TOTAL_SAIDAS ? '⏰ Fecha e volta pra loja! 🏪' : '⏰ Fecha essa entrega!', '#ffd60a', true);
+      beep(784,0.14,'triangle',0.06); vibrate(60);
+    }
+    if(!lastWarn10 && timeLeft <= 10 && timeLeft > 0){
+      lastWarn10 = true; lastWarn15 = true;
+      toast('⏰ 10 segundos!');
+      beep(880,0.14,'triangle',0.06); vibrate([60,40,60]);
+    }
     distance += speed * dt * 0.011; // metros "de jogo"
     if(comboTimer > 0){ comboTimer -= dt; if(comboTimer <= 0) combo = 0; }
     if(invuln > 0) invuln -= dt;
@@ -1035,11 +1869,13 @@ function update(dt){
     }
 
     updateOrder(dt, playerSegment);
-    checkPickups(playerSegment);
-    checkSerpent(playerSegment);
-    updatePolice(dt, speedPercent);
-    if(timeLeft <= 0){ timeLeft = 0; endGame('', true); }
-  } else if(state === 'menu' || state === 'pick' || state === 'over'){
+    if(deliveryPause <= 0){ // acabou de sair da loja: a pausa já vale neste frame
+      checkPickups(playerSegment);
+      checkSerpent(playerSegment);
+      updatePolice(dt, speedPercent);
+      if(timeLeft <= 0){ timeLeft = 0; endGame('', true); }
+    }
+  } else if(state === 'menu' || state === 'pick' || state === 'over' || state === 'return'){
     speed = maxSpeed * 0.34; // passeio de fundo no menu
     playerX = Math.sin(elapsed*0.35) * 0.45;
   }
@@ -1047,8 +1883,9 @@ function update(dt){
   position = increase(position, dt * speed, trackLength);
   skyOffset  = increase(skyOffset,  0.0011 * playerSegment.curve * (position-startPosition)/segmentLength, 1);
   hillOffset = increase(hillOffset, 0.0022 * playerSegment.curve * (position-startPosition)/segmentLength, 1);
+  if(state === 'playing') checkZoneArrival(findSegment(position + playerZ)); // placa ao entrar no bairro novo
 
-  updateCars(dt, playerSegment, speedPercent);
+  if(deliveryPause <= 0) updateCars(dt, playerSegment, speedPercent); // trânsito congela na pausa de leitura
   // partículas e textos
   for(var i=floaters.length-1;i>=0;i--){
     var f = floaters[i]; f.y += f.vy*dt; f.life -= dt;
@@ -1062,33 +1899,68 @@ function update(dt){
 function targetRemainSegs(playerSegment){
   return (targetSeg - playerSegment.index + segments.length) % segments.length;
 }
-function newTarget(minSegs, maxSegs){
+function zoneRangeByName(name){
+  for(var i=0;i<zoneRanges.length;i++) if(zoneRanges[i].name === name) return zoneRanges[i];
+  return zoneRanges[0];
+}
+function placeTarget(seg, zoneName){
   var playerSegment = findSegment(position + playerZ);
-  var distSegs = Math.round(rand(minSegs, maxSegs));
-  targetSeg = (playerSegment.index + distSegs) % segments.length;
-  targetLane = orderPhase === 'coleta' ? 1.55 : choice([-0.62, 0, 0.62]);
-  targetStartDist = distSegs; prevTargetRemain = distSegs; targetLaneOk = false;
+  targetSeg = ((seg % segments.length) + segments.length) % segments.length;
+  deliveryZoneName = zoneName;
+  lastDeliveryZoneName = deliveryZoneName;
+  targetLane = choice([-0.62, 0, 0.62]);
+  targetStartDist = Math.max(1, (targetSeg - playerSegment.index + segments.length) % segments.length);
+  prevTargetRemain = targetStartDist; targetLaneOk = false;
   if(targetSprite){
     for(var i=0;i<segments.length;i++){
       var idx = segments[i].sprites.indexOf(targetSprite);
       if(idx >= 0){ segments[i].sprites.splice(idx,1); break; }
     }
   }
-  targetSprite = { type: orderPhase === 'coleta' ? 'maximus' : 'destino',
-                   offset: targetLane, data:{ bob: Math.random()*6.28 } };
+  targetSprite = { type: 'destino', offset: targetLane,
+    data:{ bob: Math.random()*6.28, zoneName: deliveryZoneName,
+           final: !!(currentRoute && routeStep === currentRoute.targets.length - 1) } };
   segments[targetSeg].sprites.push(targetSprite);
 }
-function completeOrder(){
-  if(orderPhase === 'coleta'){
-    orderPhase = 'entrega'; productHeat = 100;
-    toast(selectedProduct.emoji + ' ' + selectedProduct.name.toUpperCase() + ' SAIU DA MAXIMUS!');
-    floater('Corre pro cliente!', '#ffd60a');
-    beep(784,0.1,'square',0.05); setTimeout(function(){beep(1046,0.13,'square',0.05);},90);
-    vibrate(35);
-    newTarget(460, 580);
+function newTarget(minSegs, maxSegs){
+  var playerSegment = findSegment(position + playerZ);
+  if(currentRoute && routeStep >= 0){
+    /* ROTAS: entrega em cada trecho, na ordem do mapa do Sales;
+       destino final bem dentro do bairro de chegada. */
+    var zr = zoneRanges[currentRoute.zoneIdx[routeStep]];
+    var offset = routeStep === currentRoute.targets.length - 1 ? 165 : 125;
+    placeTarget(zr.from + offset, currentRoute.targets[routeStep]);
     return;
   }
+  var distSegs = Math.round(rand(minSegs, maxSegs));
+  var seg = (playerSegment.index + distSegs) % segments.length;
+  // cada entrega é pra um bairro nomeado, diferente do da entrega anterior:
+  // se o alvo caiu no mesmo bairro, empurra pro bairro seguinte da pista
+  if(zoneAt(seg) === lastDeliveryZoneName){
+    var zi = 0;
+    for(var z2=0; z2<zoneRanges.length; z2++)
+      if(seg >= zoneRanges[z2].from && seg <= zoneRanges[z2].to) zi = z2;
+    seg = (zoneRanges[(zi+1) % zoneRanges.length].from + 40) % segments.length;
+  }
+  placeTarget(seg, zoneAt(seg));
+}
+function showProductBurst(){
+  var el = $('productBurst');
+  var sparks = '';
+  var icons = ['✨','⭐','🎉','💥','✨','⭐','🎉','✨'];
+  for(var i=0;i<icons.length;i++){
+    var ang = i/8*Math.PI*2;
+    sparks += '<span class="pbSpark" style="--dx:' + Math.round(Math.cos(ang)*130) + 'px;--dy:' + Math.round(Math.sin(ang)*80) + 'px">' + icons[i] + '</span>';
+  }
+  el.innerHTML = sparks + '<div class="pbText">' + selectedProduct.emoji + ' ' +
+    selectedProduct.name.toUpperCase() + ' ENTREGUE!</div>';
+  el.classList.remove('hidden');
+  if(el._timer) clearTimeout(el._timer);
+  el._timer = setTimeout(function(){ el.classList.add('hidden'); el.innerHTML=''; }, 1300);
+}
+function completeOrder(){
   deliveries++;
+  showProductBurst(); // nome do produto GRANDE + explosãozinha, sem travar a corrida
   var label, bonusTime;
   // Toda entrega vale o mesmo (decisão do Sales): R$ 15 fixos, sem valor por produto.
   var deliveryValue = 15; // R$ 15 por entrega, igual para todo produto
@@ -1101,16 +1973,38 @@ function completeOrder(){
   earnings += total; // faturamento acumulado da noite, em reais
   deliveryEarnings += deliveryValue;
   tips += tip;
-  $('scoreVal').textContent = fmtBRL(earnings); // faturamento sobe na hora da entrega
+  $('scoreVal').textContent = fmtBRL((night ? night.earnings : 0) + earnings); // faturamento da noite sobe na hora
   showDeliveryScene(productHeat, tip);
-  timeLeft = Math.min(timeLeft + bonusTime, 90);
+  timeLeft = Math.min(timeLeft + bonusTime, SAIDA_SECS + 15); // bônus mantido, teto acompanha os 65s
   turboCharge = clamp(turboCharge + 22, 0, 100);
   toast(label + ' Entrega R$ 15 + gorjeta R$ ' + tip + ' = ' + fmtBRL(total), true);
   floater(selectedProduct.emoji + ' ' + Math.round(productHeat) + '% ' + selectedProduct.fresh.toLowerCase() + (bonusTime?' • +'+bonusTime+'s':''), productHeat>=40?'#7CFC9A':'#93c5fd', true);
   beep(productHeat>=40?990:330, 0.11, 'square', 0.05);
   vibrate(productHeat>=40?[30,40,30]:[90,50,90]);
-  orderPhase = 'coleta'; productHeat = 0;
-  newTarget(380, 520);
+  if(currentRoute && routeStep === currentRoute.targets.length - 1){
+    /* Destino final da rota: chegada anunciada e pausa pra curtir
+       o bairro antes da faixa de fim da saída — nada brusco. */
+    showArrivalBanner('🏁 CHEGADA — ' + currentRoute.destination + '! Rota concluída 🎉', 2600);
+    routeArrivalTimer = 2.0;
+    targetSeg = findSegment(position + playerZ).index; targetStartDist = 1; prevTargetRemain = 0;
+    if(targetSprite){
+      for(var ti=0;ti<segments.length;ti++){
+        var tIdx = segments[ti].sprites.indexOf(targetSprite);
+        if(tIdx >= 0){ segments[ti].sprites.splice(tIdx,1); break; }
+      }
+      targetSprite = null;
+    }
+    beep(659,0.14,'triangle',0.06);
+    setTimeout(function(){ beep(784,0.16,'triangle',0.06); },140);
+    setTimeout(function(){ beep(1047,0.22,'triangle',0.06); },300);
+    return;
+  }
+  // entregou -> próximo cliente DIRETO, sem voltar pra Maximus e sem
+  // parar: produto novo quentinho na mochila, anúncio rápido do bairro
+  productHeat = 100;
+  if(currentRoute && routeStep >= 0) routeStep++; // próximo trecho da rota
+  newTarget(410, 470);
+  announceNextDeliveryQuick();
 }
 function showDeliveryScene(heatPct, tip){
   var fala = heatPct >= 70 ? 'Chegou quentinho! 🔥 Obrigado, Entregador da Noite!'
@@ -1128,13 +2022,13 @@ function showDeliveryScene(heatPct, tip){
   deliverySceneTimer = setTimeout(function(){ scene.classList.remove('show'); }, 2400);
 }
 function updateOrder(dt, playerSegment){
-  if(orderPhase === 'entrega' && productHeat > 0){
+  if(productHeat > 0){
     productHeat = Math.max(0, productHeat - dt*100/selectedProduct.coolSecs);
     if(productHeat === 0) floater(selectedProduct.zeroMsg, '#93c5fd');
   }
   var remain = targetRemainSegs(playerSegment);
   var crossed = prevTargetRemain < 30 && remain > segments.length/2;
-  var laneOk = orderPhase === 'coleta' || Math.abs(playerX - targetLane) < 0.78;
+  var laneOk = Math.abs(playerX - targetLane) < 0.78;
   // Registra que alinhou com o cliente na aproximação: em frame lento/turbo
   // a moto pode pular a janela curta do ponto de entrega de uma vez; sem
   // isto, ela "passava do cliente" mesmo tendo entregado na faixa certa.
@@ -1142,15 +2036,15 @@ function updateOrder(dt, playerSegment){
   if(remain <= 3 && laneOk){ completeOrder(); return; }
   if(crossed){
     if(laneOk || targetLaneOk){ completeOrder(); return; }
-    if(orderPhase === 'entrega'){
-      toast('😱 PASSOU DO CLIENTE! Volta lá!', true);
-      floater('🔥 Volta lá e entrega quente!', '#ff6b6b');
-      vibrate([70,50,70]);
-      newTarget(420, 580); // cliente remarcou mais à frente, mesmo produto
+    toast('😱 PASSOU DO CLIENTE! Volta lá!', true);
+    vibrate([70,50,70]);
+    if(currentRoute && routeStep >= 0){
+      // não quebra a rota: mesmo bairro/trecho, cliente remarcado à frente
+      placeTarget(playerSegment.index + 185, currentRoute.targets[routeStep]);
     } else {
-      toast('🏪 PASSOU DA MAXIMUS!');
-      newTarget(380, 520);
+      newTarget(360, 440); // cliente remarcou mais à frente, mesmo produto
     }
+    floater(deliveryAnnouncementText(), '#ffd60a');
     return;
   }
   prevTargetRemain = remain;
@@ -1188,7 +2082,7 @@ function crash(msg, severity){
   speed = speed * (1 - severity*0.75);
   timeLeft = Math.max(0, timeLeft - 2);
   // batida perde tempo e temperatura, não faturamento (só a entrega fatura)
-  if(orderPhase === 'entrega' && productHeat > 0){ productHeat = Math.max(0, productHeat - selectedProduct.crashHeat);
+  if(productHeat > 0){ productHeat = Math.max(0, productHeat - selectedProduct.crashHeat);
     floater(selectedProduct.emoji + (selectedProduct.id==='pizza' ? ' amassou na batida!' : ' perdeu na batida!') + ' -' + selectedProduct.crashHeat + '%', '#93c5fd', true); }
   combo = 0;
   toast(msg);
@@ -1226,6 +2120,8 @@ function updatePolice(dt, speedPercent){
     endGame('🚔 PRESO! A polícia te encostou' + (policeReason ? ' — ' + policeReason.replace(/^🚔\s*/,'') : ''));
   } else if(policeDist >= 100 || pursuitTimer <= 0){
     pursuit = false; heat = 0; policeReason=''; pursuitTimer = 0;
+    policeCooldown = 25; // pausa da polícia: 25s pra fazer entregas em paz
+    blitzCooldown = Math.max(blitzCooldown, 25);
     toast('😎 DESPISTOU! A polícia desistiu', true);
     turboCharge = clamp(turboCharge+30,0,100);
   }
@@ -1282,16 +2178,11 @@ function updateCars(dt, playerSegment, speedPercent){
 }
 function updateHUD(playerSegment){
   if(state !== 'playing') return;
-  $('scoreVal').textContent = fmtBRL(earnings);
-  $('tipsVal').textContent = fmtBRL(tips);
+  $('scoreVal').textContent = fmtBRL((night ? night.earnings : 0) + earnings);
+  $('hudSaida').textContent = '🛵 Saída ' + (night ? night.saida : 1) + '/' + TOTAL_SAIDAS;
   var t = Math.ceil(timeLeft);
   $('hudTime').textContent = t;
   $('hudTime').classList.toggle('low', t <= 10);
-  $('hudZone').textContent = '📍 ' + zoneAt(playerSegment.index) +
-    '  •  ' + Math.round(speed/maxSpeed*118) + ' km/h';
-  var stars = '';
-  for(var i=0;i<5;i++) stars += i < Math.round(heat) ? '★' : '☆';
-  $('hudStars').textContent = heat > 0.4 ? stars : '';
   $('policeBarWrap').classList.toggle('hidden', !pursuit);
   $('policeLabel').classList.toggle('hidden', !pursuit);
   if(pursuit){ $('policeBar').style.width = policeDist + '%';
@@ -1305,7 +2196,6 @@ function updateHUD(playerSegment){
 
 /* ---------- celular do entregador (app Maximus) ---------- */
 function heatLabel(){
-  if(orderPhase === 'coleta') return '🏪 Coleta';
   if(productHeat >= 70) return '🔥 ' + selectedProduct.fresh;
   if(productHeat >= 40) return '😋 ' + selectedProduct.mid;
   if(productHeat > 0) return '🥶 ' + selectedProduct.low;
@@ -1313,64 +2203,68 @@ function heatLabel(){
 }
 function updatePhone(playerSegment){
   var remain = targetRemainSegs(playerSegment);
-  var meters = remain * 9;
-  var distTxt = meters >= 1000 ? (meters/1000).toFixed(1).replace('.',',') + ' km' : Math.round(meters) + ' m';
-  var eta = Math.ceil(remain / Math.max(9, speed/segmentLength));
-  var etaTxt = eta >= 60 ? Math.floor(eta/60) + 'min' + ('0'+(eta%60)).slice(-2) + 's' : eta + 's';
-  var laneArrow = orderPhase === 'coleta' ? '➡ loja à direita'
-    : (playerX < targetLane - 0.25 ? '➡ vai pra direita' : playerX > targetLane + 0.25 ? '⬅ vai pra esquerda' : '✅ faixa certa');
-  var chegando = remain <= 70;
+  var chegando = remain <= 95;
   $('phone').classList.toggle('chegando', chegando);
   $('phoneStatus').textContent = chegando
-    ? (orderPhase === 'coleta' ? '🔔 CHEGANDO NA MAXIMUS!' : '🔔 CHEGANDO! Cliente logo ali 🙋')
-    : (orderPhase === 'coleta' ? '🏪 Coletar: ' + selectedProduct.name
-    : selectedProduct.emoji + ' Entregar ' + selectedProduct.name);
-  var arrow = $('targetArrow');
-  if(remain > 55){
-    var dirArrow = playerX < targetLane - 0.25 ? '⬆➡' : playerX > targetLane + 0.25 ? '⬅⬆' : '⬆';
-    arrow.textContent = dirArrow + ' ' + (orderPhase === 'coleta' ? '🏪 MAXIMUS' : '📍 CLIENTE') + ' • ' + distTxt;
-    arrow.classList.remove('hidden');
-  } else {
-    arrow.textContent = '⬇ ' + (orderPhase === 'coleta' ? '🏪 MAXIMUS AQUI!' : '📍 CLIENTE AQUI! 🙋');
-    arrow.classList.remove('hidden');
-  }
-  $('phoneDest').textContent = '📍 ' + (orderPhase === 'coleta' ? 'Maximus • ' : 'Cliente • ') + zoneAt(targetSeg);
-  $('phoneMeta').innerHTML = distTxt + ' • ⏱ ' + etaTxt + '<br>' + laneArrow;
-  $('heatBar').style.height = (orderPhase === 'coleta' ? 0 : productHeat) + '%';
-  $('tempPct').textContent = orderPhase === 'coleta' ? '—' : Math.round(productHeat) + '%';
+    ? '🏁 CHEGADA — ' + deliveryZoneName + ' 🙋'
+    : selectedProduct.emoji + ' Entregar ' + selectedProduct.name;
+  $('phoneDest').textContent = '📍 ' + deliveryZoneName; // bairro legível no mapinha, sem cortar
+  $('heatBar').style.height = productHeat + '%';
+  $('tempPct').textContent = Math.round(productHeat) + '%';
   $('heatLabel').textContent = heatLabel();
-  $('tempPanel').classList.toggle('cold', orderPhase !== 'coleta' && productHeat < 40);
+  $('tempPanel').classList.toggle('cold', productHeat < 40);
   phoneMapTimer -= 1;
   if(phoneMapTimer <= 0){ phoneMapTimer = 6; drawPhoneMap(remain); }
 }
-function drawPhoneMap(remain){
-  var c = $('phoneMap'), g = c.getContext('2d'), mw = c.width, mh = c.height;
+function drawPhoneMap(remain){ drawRouteMap($('phoneMap'), remain, $('phone').classList.contains('big')); }
+/* Mesmo desenho de rota na tela grande do celular e no minimapa:
+   é a mesma tela, só muda o tamanho. */
+function drawRouteMap(c, remain, big){
+  var g = c.getContext('2d'), mw = c.width, mh = c.height;
+  var sx = mw/220, sy = mh/152, sc = Math.min(sx, sy);
   g.fillStyle = '#dceccf'; g.fillRect(0,0,mw,mh);
-  // quarteirões / ruas do mapinha
-  g.strokeStyle = '#ffffff'; g.lineWidth = 13; g.lineCap = 'round';
-  for(var i=0;i<5;i++){ g.beginPath(); g.moveTo(0, 18+i*34); g.lineTo(mw, 8+i*38); g.stroke(); }
-  for(var j=0;j<5;j++){ g.beginPath(); g.moveTo(14+j*50, 0); g.lineTo(4+j*54, mh); g.stroke(); }
-  g.strokeStyle = '#b7d7a8'; g.lineWidth = 3;
-  for(var k=0;k<4;k++){ g.beginPath(); g.moveTo(0, 34+k*34); g.lineTo(mw, 26+k*36); g.stroke(); }
+  // quarteirões / ruas do mapa
+  g.strokeStyle = '#ffffff'; g.lineWidth = 13*sc; g.lineCap = 'round';
+  for(var i=0;i<5;i++){ g.beginPath(); g.moveTo(0, (18+i*34)*sy); g.lineTo(mw, (8+i*38)*sy); g.stroke(); }
+  for(var j=0;j<5;j++){ g.beginPath(); g.moveTo((14+j*50)*sx, 0); g.lineTo((4+j*54)*sx, mh); g.stroke(); }
+  g.strokeStyle = '#b7d7a8'; g.lineWidth = 3*sc;
+  for(var k=0;k<4;k++){ g.beginPath(); g.moveTo(0, (34+k*34)*sy); g.lineTo(mw, (26+k*36)*sy); g.stroke(); }
   // rota: da Maximus (baixo) ao cliente (cima)
   var route = [[34,132],[62,104],[52,76],[96,62],[128,78],[154,44],[184,26]];
-  g.strokeStyle = '#2563eb'; g.lineWidth = 8; g.lineJoin = 'round';
-  g.beginPath(); g.moveTo(route[0][0], route[0][1]);
-  for(var r=1;r<route.length;r++) g.lineTo(route[r][0], route[r][1]);
+  g.strokeStyle = '#2563eb'; g.lineWidth = 8*sc; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(route[0][0]*sx, route[0][1]*sy);
+  for(var r=1;r<route.length;r++) g.lineTo(route[r][0]*sx, route[r][1]*sy);
   g.stroke();
-  // progresso do motoboy na rota
-  var prog = clamp(1 - remain/Math.max(1,targetStartDist), 0, 1);
+  // progresso do motoboy: nas rotas é da rota inteira (Turu -> destino)
+  var legProg = clamp(1 - remain/Math.max(1,targetStartDist), 0, 1);
+  var prog = currentRoute
+    ? clamp((routeStep + legProg) / currentRoute.targets.length, 0, 1)
+    : legProg;
   var segF = prog * (route.length-1), segI = Math.min(route.length-2, Math.floor(segF)), segT = segF - segI;
-  var px = lerp(route[segI][0], route[segI+1][0], segT);
-  var py = lerp(route[segI][1], route[segI+1][1], segT);
-  g.font = '22px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText('🏪', route[0][0], route[0][1]);
-  g.fillText(orderPhase === 'coleta' ? '🏪' : '📍', route[route.length-1][0], route[route.length-1][1]);
-  g.fillStyle = '#fff'; g.beginPath(); g.arc(px, py, 13, 0, 6.29); g.fill();
-  g.strokeStyle = '#f97316'; g.lineWidth = 3; g.stroke();
-  g.font = '17px Arial'; g.fillText('🏍️', px, py+1);
+  var px = lerp(route[segI][0], route[segI+1][0], segT)*sx;
+  var py = lerp(route[segI][1], route[segI+1][1], segT)*sy;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = Math.round(22*sc) + 'px Arial';
+  g.fillText('🏪', route[0][0]*sx, route[0][1]*sy);
+  g.fillText('📍', route[route.length-1][0]*sx, route[route.length-1][1]*sy);
+  if(big){ // rótulos legíveis na tela grande do celular
+    g.font = '900 ' + Math.round(15*sc) + 'px Arial';
+    g.fillStyle = '#14532d';
+    g.fillText(currentRoute ? 'MAXIMUS • TURU' : 'MAXIMUS', route[0][0]*sx + 44*sc, route[0][1]*sy);
+    g.fillStyle = '#b91c1c';
+    g.fillText((currentRoute ? currentRoute.destination : (deliveryZoneName || 'CLIENTE')).toUpperCase(), route[route.length-1][0]*sx - 30*sc, route[route.length-1][1]*sy - 16*sc);
+    if(currentRoute){ // bairros da rota ao longo do caminho
+      var routeLabels = currentRoute.labels;
+      g.font = '900 ' + Math.round(10.5*sc) + 'px Arial';
+      g.fillStyle = '#1e3a8a';
+      for(var rl=0; rl<routeLabels.length; rl++)
+        g.fillText(routeLabels[rl], route[rl+1][0]*sx + 26*sc, route[rl+1][1]*sy - 10*sc);
+    }
+  }
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(px, py, 13*sc, 0, 6.29); g.fill();
+  g.strokeStyle = '#f97316'; g.lineWidth = 3*sc; g.stroke();
+  g.font = Math.round(17*sc) + 'px Arial'; g.fillText('🏍️', px, py+1);
 }
-
 /* ---------- partículas de poeira/vento ---------- */
 var dust = [];
 function spawnDust(n){
@@ -1414,22 +2308,21 @@ for(var si=0; si<70; si++) skylineSeed.push({ w:rand(0.008,0.03), h:rand(0.03,0.
 function renderSky(zoneName){
   var horizon = H*0.52;
   var g = ctx.createLinearGradient(0,0,0,horizon*1.25);
+  var zone = zoneByName(zoneName);
   var night = (zoneName === 'Centro Histórico');
-  if(night){
-    g.addColorStop(0,'#1b2350'); g.addColorStop(0.55,'#4a3268'); g.addColorStop(0.85,'#b3543f'); g.addColorStop(1,'#e8834f');
-  } else {
-    g.addColorStop(0,'#3a6ea8'); g.addColorStop(0.38,'#7d9fc4'); g.addColorStop(0.62,'#e8a56b'); g.addColorStop(0.85,'#f7c873'); g.addColorStop(1,'#ffd98a');
-  }
+  // céu próprio de cada bairro: a divisa muda a cor da tela inteira
+  g.addColorStop(0, zone.sky[0]); g.addColorStop(0.42, zone.sky[1]);
+  g.addColorStop(0.74, zone.sky[2]); g.addColorStop(1, zone.sky[3]);
   ctx.fillStyle = g; ctx.fillRect(0,0,W,horizon+2);
   // sol baixo (pôr do sol da Litorânea)
-  var sunX = W*(0.68 - skyOffset*0.25), sunY = horizon - H*0.085;
+  var sunX = W*((zone.sunX || 0.68) - skyOffset*0.18), sunY = horizon - H*(night ? 0.13 : 0.085);
   var sg = ctx.createRadialGradient(sunX,sunY,4,sunX,sunY,H*0.34);
   sg.addColorStop(0,'rgba(255,244,200,0.95)');
   sg.addColorStop(0.12,'rgba(255,205,110,0.75)');
   sg.addColorStop(0.45,'rgba(255,150,70,0.22)');
   sg.addColorStop(1,'rgba(255,140,60,0)');
   ctx.fillStyle = sg; ctx.fillRect(0,0,W,horizon+2);
-  ctx.fillStyle = night ? '#f5d9a8' : '#fff3cf';
+  ctx.fillStyle = zone.sun || '#fff3cf';
   ctx.beginPath(); ctx.arc(sunX, sunY, H*0.038, 0, 6.29); ctx.fill();
   // nuvens tingidas
   for(var i=0;i<clouds.length;i++){
@@ -1437,7 +2330,7 @@ function renderSky(zoneName){
     c.x += c.v * 0.016; if(c.x > 1.25) c.x = -0.25;
     var cx = ((c.x - skyOffset*0.6) % 1.3 + 1.3) % 1.3 * W - W*0.15;
     var cy = c.y * H + H*0.02, s = c.s * H * 0.045;
-    ctx.fillStyle = night ? 'rgba(70,50,95,0.55)' : 'rgba(255,214,190,0.62)';
+    ctx.fillStyle = night ? 'rgba(70,50,95,0.55)' : 'rgba(255,255,255,0.5)';
     ctx.beginPath();
     ctx.ellipse(cx, cy, s*2.1, s*0.55, 0, 0, 6.29);
     ctx.ellipse(cx+s*0.9, cy-s*0.32, s*1.25, s*0.5, 0, 0, 6.29);
@@ -1448,27 +2341,27 @@ function renderSky(zoneName){
   }
   // skyline distante (prédios da Renascença/Ponta d'Areia)
   var base = horizon + 2;
-  ctx.fillStyle = night ? 'rgba(24,20,48,0.9)' : 'rgba(96,84,110,0.55)';
+  ctx.fillStyle = zone.skyline;
   var bx = -((hillOffset*1.4) % 1) * W;
   for(var rep=0; rep<2; rep++){
     var x = bx + rep*W;
     for(var j=0;j<skylineSeed.length;j++){
       var b = skylineSeed[j];
-      var bw = b.w*W, bh = b.h*H*(zoneName==='Lagoa da Jansen'||zoneName==='Renascença' ? 1.25 : 0.8);
+      var bw = b.w*W, bh = b.h*H*(zone.skylineH || 0.8); // prédio alto só onde tem prédio
       ctx.fillRect(x, base-bh, bw, bh);
       if(night || zoneName==='Centro Histórico'){
         ctx.fillStyle = 'rgba(255,214,130,0.85)';
         for(var wy=0; wy<4; wy++) for(var wx=0; wx<2; wx++)
           if(seededRand(j*31+wy*7+wx) > 0.45)
             ctx.fillRect(x+bw*(0.22+wx*0.42), base-bh+bh*(0.15+wy*0.22), Math.max(1.5,bw*0.16), Math.max(1.5,bh*0.07));
-        ctx.fillStyle = 'rgba(24,20,48,0.9)';
+        ctx.fillStyle = zone.skyline;
       }
       x += bw + W*0.004;
       if(x > bx + rep*W + W) break;
     }
   }
   // faixa do horizonte (mar/lagoa ao longe quando cabível)
-  if(zoneName==='Litorânea' || zoneName==='Araçagi' || zoneName==='Lagoa da Jansen'){
+  if(zoneName==='Litorânea' || zoneName==='Araçagi' || zoneName==='Lagoa da Jansen' || zoneName==="Olho d'Água" || zoneName==='Península'){
     var wg = ctx.createLinearGradient(0,horizon-4,0,horizon+H*0.06);
     wg.addColorStop(0,'#f2b879'); wg.addColorStop(0.4,'#c97e5e'); wg.addColorStop(1,'#7e6a72');
     ctx.fillStyle = wg; ctx.fillRect(0, horizon-3, W, H*0.055);
@@ -1491,12 +2384,11 @@ function renderSegment(seg, x1,y1,w1, x2,y2,w2){
   drawSide(zone.right,  1, x1,y1,w1, x2,y2,w2, c, seg);
   // acostamento / meio-fio
   var r1 = w1/7.5, r2 = w2/7.5;
-  var curb = c ? '#e8e4da' : '#c0392b';
-  if(zone.name==='Centro Histórico') curb = c ? '#8d7a63' : '#7c6a55';
+  var curb = c ? zone.curb : zone.curb2; // meio-fio na cor do bairro
   polygon(x1-w1-r1,y1, x1-w1,y1, x2-w2,y2, x2-w2-r2,y2, curb);
   polygon(x1+w1+r1,y1, x1+w1,y1, x2+w2,y2, x2+w2+r2,y2, curb);
   // asfalto (ou pedra no Centro)
-  var road = zone.name==='Centro Histórico' ? (c?'#6e6257':'#655a4f') : (c?'#45484d':'#414449');
+  var road = c ? zone.road : zone.road2;
   polygon(x1-w1,y1, x1+w1,y1, x2+w2,y2, x2-w2,y2, road);
   // textura: remendos/manchas do asfalto
   if(c && w1 > 26){
@@ -1539,7 +2431,7 @@ function renderSegment(seg, x1,y1,w1, x2,y2,w2){
   // neblina quente do pôr do sol
   if(seg.fog > 0.02){
     ctx.globalAlpha = seg.fog * 0.82;
-    rect(0, y2, W, y1-y2, '#e9a06b');
+    rect(0, y2, W, y1-y2, zone.fog); // neblina na cor do bairro
     ctx.globalAlpha = 1;
   }
 }
@@ -1571,7 +2463,7 @@ function drawSide(kind, dir, x1,y1,w1, x2,y2,w2, c, seg){
     }
   } else if(kind === 'calcadao' || kind === 'casarao' || kind === 'loja' || kind === 'feira'){
     outer1 = x1 + dir*(w1*2.15); outer2 = x2 + dir*(w2*2.15);
-    col = kind==='feira' ? (c?'#b9a888':'#ab9c7c') : (c?'#c9c0ab':'#bcb198');
+    col = c ? ZONES[seg.zone].side : shade(ZONES[seg.zone].side, -16); // calçada/feira na cor do bairro
     polygon(inner1,y1, outer1,y1, outer2,y2, inner2,y2, col);
     // juntas da calçada
     if(c && w1 > 24){
@@ -1608,7 +2500,7 @@ function drawSprite(spr, scale, destX, destY, clipY){
     case 'casa': w = S*1300; h = S*1150; break;
     case 'quiosque': w = S*1100; h = S*850; break;
     case 'barraca': w = S*800; h = S*760; break;
-    case 'placa': w = S*1100; h = S*800; break;
+    case 'placa': w = S*1650; h = S*1150; break; // placa de bairro GRANDE (Sales)
     case 'estatua': w = S*900; h = S*3600; break;
     case 'havan': w = S*4200; h = S*1900; break;
     case 'serpente': w = S*2600; h = S*1500; break;
@@ -1618,7 +2510,7 @@ function drawSprite(spr, scale, destX, destY, clipY){
     case 'semaforo': w = S*260; h = S*1350; break;
     case 'viaturaParada': w = S*1050; h = S*620; break;
     case 'pedido': w = S*430; h = S*430; break;
-    case 'destino': w = S*760; h = S*1050; break;
+    case 'destino': w = S*800; h = S*900; break; // cliente em tamanho humano (altura ~ guarda)
     case 'maximus': w = S*2100; h = S*1500; break;
     case 'viaduto': w = S*9000; h = S*2100; break;
     case 'portico': w = S*2600; h = S*1500; break;
@@ -1821,7 +2713,7 @@ function drawSprite(spr, scale, destX, destY, clipY){
     ctx.fillRect(destX-w*0.36, y+h*0.3, w*0.035, h*0.7);
     ctx.fillRect(destX+w*0.33, y+h*0.3, w*0.035, h*0.7);
     var pg2 = ctx.createLinearGradient(0,y,0,y+h*0.42);
-    pg2.addColorStop(0,'#1d6fb8'); pg2.addColorStop(1,'#14507f');
+    pg2.addColorStop(0, spr.data.accent || '#1d6fb8'); pg2.addColorStop(1, spr.data.color || '#14507f');
     ctx.fillStyle = pg2;
     roundRect(x, y, w, h*0.42, Math.min(10,h*0.05)); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, h*0.012);
@@ -1923,55 +2815,175 @@ function drawSprite(spr, scale, destX, destY, clipY){
     drawVehicleRear(destX, destY, w, h, 'viatura', '#f2f2f2', 0);
   }
   else if(type === 'destino'){
+    /* Sales 23:32/23:35: cliente e chegada SEPARADOS, cliente HUMANO.
+       - CHEGADA/bairro = pórtico sobre a rua (ambiente), longe da pessoa.
+       - CLIENTE = pessoa em tamanho humano proporcional (altura do guarda,
+         bem abaixo de casa/loja/prédio), SEM tamanho mínimo gigante: ela
+         encolhe com a perspectiva como todo mundo. A identificação de longe
+         vem do CONTRASTE: cores vivas + pin pequeno estilo Google Maps
+         (emoji + nome curto do produto), sem caixa grande (Sales 23:37).
+       - Bairro também segue na faixa verde "Você está no bairro: X". */
     var pulseD = 1 + Math.sin(elapsed*6 + (spr.data.bob||0)) * 0.12;
-    var bobD = Math.sin(elapsed*4 + (spr.data.bob||0)) * h*0.05;
-    var pinY = destY - h*0.72 + bobD;
-    var hgD = ctx.createRadialGradient(destX,pinY,2,destX,pinY,w*0.85);
-    hgD.addColorStop(0,'rgba(255,214,90,0.6)'); hgD.addColorStop(1,'rgba(255,214,90,0)');
-    ctx.fillStyle = hgD; ctx.beginPath(); ctx.arc(destX,pinY,w*0.85,0,6.29); ctx.fill();
-    // feixe de luz forte na calçada marcando o cliente
-    var beam = ctx.createLinearGradient(0,pinY,0,destY);
-    beam.addColorStop(0,'rgba(255,214,90,0.05)'); beam.addColorStop(1,'rgba(255,214,90,0.75)');
-    ctx.fillStyle = beam;
-    ctx.beginPath(); ctx.moveTo(destX-w*0.06,pinY); ctx.lineTo(destX+w*0.06,pinY);
-    ctx.lineTo(destX+w*0.34*pulseD,destY); ctx.lineTo(destX-w*0.34*pulseD,destY); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,214,90,0.95)'; ctx.lineWidth = Math.max(2,w*0.03);
-    ctx.beginPath(); ctx.ellipse(destX, destY, w*0.46*pulseD, Math.max(3,h*0.06*pulseD), 0, 0, 6.29); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,214,90,0.4)';
-    ctx.beginPath(); ctx.ellipse(destX, destY, w*0.42, Math.max(2,h*0.05), 0, 0, 6.29); ctx.fill();
-    // pin do cliente
-    ctx.fillStyle = '#dc2626';
-    ctx.beginPath(); ctx.arc(destX, pinY, w*0.34*pulseD, 0, 6.29); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(destX-w*0.2, pinY+w*0.18); ctx.lineTo(destX+w*0.2, pinY+w*0.18); ctx.lineTo(destX, pinY+w*0.52); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(destX, pinY, w*0.19, 0, 6.29); ctx.fill();
-    ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.font = Math.max(8,w*0.3) + 'px Arial';
-    if(w > 16) ctx.fillText(selectedProduct.emoji, destX, pinY);
-    // cliente pequeno e simples, na calçada lateral mais próxima (fora da pista/moto)
-    if(w > 26){
-      var sideC = destX < W/2 ? -1 : 1;
-      var cx = destX + sideC*w*0.82, cy = destY, ch = h*0.52;
-      ctx.fillStyle = 'rgba(0,0,0,0.28)';
-      ctx.beginPath(); ctx.ellipse(cx, cy, w*0.13, Math.max(1,h*0.025), 0, 0, 6.29); ctx.fill();
-      ctx.fillStyle = '#2563eb'; ctx.fillRect(cx-w*0.055, cy-ch*0.5, w*0.11, ch*0.5); // pernas/calça
-      ctx.fillStyle = '#f97316'; roundRect(cx-w*0.09, cy-ch*0.86, w*0.18, ch*0.42, w*0.04); ctx.fill(); // camisa
-      ctx.strokeStyle = '#f2c29b'; ctx.lineWidth = Math.max(1.2,w*0.032); ctx.lineCap='round';
-      var wave = Math.sin(elapsed*7)*w*0.05;
-      ctx.beginPath(); ctx.moveTo(cx+sideC*w*0.08, cy-ch*0.8); ctx.lineTo(cx+sideC*w*0.22, cy-ch*1.02+wave); ctx.stroke(); // braço acenando pra rua
-      ctx.beginPath(); ctx.moveTo(cx-sideC*w*0.08, cy-ch*0.8); ctx.lineTo(cx-sideC*w*0.2, cy-ch*1.0-wave); ctx.stroke(); // outro braço acenando
-      ctx.fillStyle = '#f2c29b'; ctx.beginPath(); ctx.arc(cx, cy-ch*0.95, w*0.085, 0, 6.29); ctx.fill(); // cabeça
-      ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.arc(cx, cy-ch*0.99, w*0.085, Math.PI, 6.29); ctx.fill(); // cabelo
+    var bobD = Math.sin(elapsed*4 + (spr.data.bob||0)) * 6;
+
+    /* ---- 1) PÓRTICO DE CHEGADA atravessando a rua ---- */
+    var roadHalf = S*2100;                       // meia-largura da pista em px
+    var roadCx = destX - (spr.offset||0)*roadHalf; // centro da pista
+    if(roadHalf > 14){
+      var gH = Math.max(S*1780, 30);             // altura dos postes
+      var beamH = Math.max(S*320, 15);
+      var postW = Math.max(2, S*75);
+      var postL = roadCx - roadHalf*1.1, postR = roadCx + roadHalf*1.1;
+      var beamY = destY - gH;
+      ctx.fillStyle = '#3f454d';
+      ctx.fillRect(postL-postW/2, beamY, postW, gH);
+      ctx.fillRect(postR-postW/2, beamY, postW, gH);
+      var beamW = postR - postL + postW*2;
+      ctx.fillStyle = '#14532d';
+      roundRect(roadCx-beamW/2, beamY, beamW, beamH, Math.min(8,beamH*0.25)); ctx.fill();
+      ctx.strokeStyle = '#ffd60a'; ctx.lineWidth = Math.max(1.2, beamH*0.06); ctx.stroke();
+      // faixas xadrez em cima e embaixo da viga
+      var sq = Math.max(3, beamH*0.2);
+      for(var fx=0; fx<Math.floor(beamW/sq); fx++){
+        ctx.fillStyle = fx%2 ? '#111827' : '#fff';
+        ctx.fillRect(roadCx-beamW/2 + fx*sq, beamY, sq, sq*0.7);
+        ctx.fillStyle = fx%2 ? '#fff' : '#111827';
+        ctx.fillRect(roadCx-beamW/2 + fx*sq, beamY+beamH-sq*0.7, sq, sq*0.7);
+      }
+      if(beamW > 105){
+        var arrivalTxt = '🏁 CHEGADA' + (spr.data.zoneName ? ' — ' + spr.data.zoneName : '');
+        var arrivalFs = Math.min(beamH*0.52, beamW*1.5/Math.max(10,arrivalTxt.length));
+        ctx.fillStyle = '#fff'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.font = '900 ' + Math.max(10,arrivalFs) + 'px Arial';
+        ctx.fillText(arrivalTxt, roadCx, beamY+beamH/2+1);
+      }
     }
-    if(w > 18){
-      var labelW = Math.max(w*1.35*pulseD, 74), labelH = Math.max(h*0.19, 22);
+
+    /* ---- 2) CLIENTE em tamanho humano, identificado por contraste ---- */
+    // Altura da pessoa = S*820, igual ao guarda e proporcional a casa
+    // (S*1150)/loja (S*1500). Nada de mínimo fixo em px: de longe ela fica
+    // pequena como qualquer pessoa; quem chama atenção é o contraste + pin.
+    var pw = S*800;                              // ch abaixo = S*820 (humano)
+    var ph = pw*1.35;
+    var sideC = destX < W/2 ? -1 : 1;
+    var cx = destX + sideC*pw*0.88, cy = destY, ch = ph*0.76;
+    cx = Math.max(pw*0.6, Math.min(W-pw*0.6, cx));
+    var wave = Math.sin(elapsed*7 + (spr.data.bob||0))*pw*0.07;
+    var bounce = Math.abs(Math.sin(elapsed*5 + (spr.data.bob||0)))*ph*0.018;
+    var hipY = cy - ch*0.42 - bounce;
+    var shoulderY = cy - ch*0.72 - bounce;
+    var headY = cy - ch*0.88 - bounce;
+
+    // anel pulsante no chão + feixe de luz marcando onde entregar
+    // (mínimos pequenos só pro brilho aparecer de longe, sem virar gigante)
+    var ringRx = Math.max(13, pw*0.52)*pulseD;
+    ctx.strokeStyle = 'rgba(255,214,90,0.95)'; ctx.lineWidth = Math.max(2.5,pw*0.035);
+    ctx.beginPath(); ctx.ellipse(cx, cy, ringRx, Math.max(4,ph*0.06*pulseD), 0, 0, 6.29); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,214,90,0.35)';
+    ctx.beginPath(); ctx.ellipse(cx, cy, Math.max(11,pw*0.46), Math.max(3,ph*0.05), 0, 0, 6.29); ctx.fill();
+    var beamTopY = Math.min(headY-ch*0.5, cy-Math.max(ch*1.35,34));
+    var beam = ctx.createLinearGradient(0,beamTopY,0,cy);
+    beam.addColorStop(0,'rgba(255,214,90,0)');
+    beam.addColorStop(1,'rgba(255,214,90,0.30)');
+    ctx.fillStyle = beam;
+    ctx.beginPath(); ctx.moveTo(cx-Math.max(3,pw*0.08),beamTopY); ctx.lineTo(cx+Math.max(3,pw*0.08),beamTopY);
+    ctx.lineTo(cx+ringRx*0.78,cy); ctx.lineTo(cx-ringRx*0.78,cy); ctx.closePath(); ctx.fill();
+
+    // halo claro atrás da pessoa (contraste em qualquer bairro)
+    var haloR = Math.max(17, pw*0.85);
+    var halo = ctx.createRadialGradient(cx,cy-ch*0.5,2,cx,cy-ch*0.5,haloR);
+    halo.addColorStop(0,'rgba(255,255,255,0.55)'); halo.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(cx,cy-ch*0.5,haloR,0,6.29); ctx.fill();
+
+    // sombra
+    ctx.fillStyle = 'rgba(0,0,0,0.30)';
+    ctx.beginPath(); ctx.ellipse(cx, cy, pw*0.26, Math.max(2,ph*0.035), 0, 0, 6.29); ctx.fill();
+
+    // pernas separadas + tênis brancos
+    ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = Math.max(3,pw*0.085); ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(cx-pw*0.07, hipY); ctx.lineTo(cx-pw*0.12, cy-ph*0.04); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+pw*0.07, hipY); ctx.lineTo(cx+pw*0.13, cy-ph*0.04); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    roundRect(cx-pw*0.22, cy-ph*0.05, pw*0.21, Math.max(4,ph*0.04), pw*0.03); ctx.fill();
+    roundRect(cx+pw*0.03, cy-ph*0.05, pw*0.21, Math.max(4,ph*0.04), pw*0.03); ctx.fill();
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(cx-pw*0.22, cy-ph*0.022, pw*0.21, Math.max(2,ph*0.018));
+    ctx.fillRect(cx+pw*0.03, cy-ph*0.022, pw*0.21, Math.max(2,ph*0.018));
+
+    // tronco/camisa laranja viva com contorno branco
+    ctx.fillStyle = '#ff6a00';
+    roundRect(cx-pw*0.19, shoulderY, pw*0.38, ch*0.36, pw*0.08); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(2,pw*0.03); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    roundRect(cx-pw*0.19, shoulderY+ch*0.25, pw*0.38, ch*0.06, pw*0.02); ctx.fill();
+
+    // braços levantados acenando (mãos redondas)
+    ctx.strokeStyle = '#b7794c'; ctx.lineWidth = Math.max(3,pw*0.07); ctx.lineCap='round';
+    var handLX = cx-pw*0.38, handLY = shoulderY-ch*0.27+wave;
+    var handRX = cx+pw*0.38, handRY = shoulderY-ch*0.27-wave;
+    ctx.beginPath(); ctx.moveTo(cx-pw*0.16, shoulderY+ch*0.05); ctx.lineTo(handLX, handLY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+pw*0.16, shoulderY+ch*0.05); ctx.lineTo(handRX, handRY); ctx.stroke();
+    ctx.fillStyle = '#b7794c';
+    ctx.beginPath(); ctx.arc(handLX, handLY, pw*0.075, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(handRX, handRY, pw*0.075, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5,pw*0.022);
+    ctx.beginPath(); ctx.arc(handLX, handLY, pw*0.075, 0, 6.29); ctx.stroke();
+    ctx.beginPath(); ctx.arc(handRX, handRY, pw*0.075, 0, 6.29); ctx.stroke();
+
+    // cabeça com rosto e boné vermelho (contrasta com o verde da chegada)
+    ctx.fillStyle = '#c68642';
+    ctx.beginPath(); ctx.arc(cx, headY, pw*0.16, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(2,pw*0.028); ctx.stroke();
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.arc(cx, headY-pw*0.03, pw*0.165, Math.PI, 6.29); ctx.closePath(); ctx.fill();
+    roundRect(cx-pw*0.19, headY-pw*0.05, pw*0.38, pw*0.05, pw*0.02); ctx.fill();
+    ctx.fillStyle = '#111827';
+    ctx.beginPath(); ctx.arc(cx-pw*0.055, headY+pw*0.02, Math.max(1.4,pw*0.02), 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx+pw*0.055, headY+pw*0.02, Math.max(1.4,pw*0.02), 0, 6.29); ctx.fill();
+    ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = Math.max(1.4,pw*0.02);
+    ctx.beginPath(); ctx.arc(cx, headY+pw*0.05, pw*0.06, 0.15*Math.PI, 0.85*Math.PI); ctx.stroke();
+
+    /* Sales 23:37: nada de caixa grande nem plaquinha CLIENTE — tiravam a
+       visão do motoqueiro. Só um pin estilo Google Maps: cápsula pequena e
+       limpa com emoji + nome curto do produto da mochila, pontinha apontando
+       pra cabeça do cliente. Tamanho fixo pequeno (não cresce com a
+       perspectiva) e some ao chegar bem perto, pra nunca cobrir pista/moto. */
+    var pinNames = { dogburger:'Dog Burger', espaguete:'Espaguete Max Home',
+                     pastel:'Pastel de Carne', caldo:'Caldo de Macaxeira' };
+    var pinTxt = selectedProduct.emoji + ' ' +
+                 (pinNames[selectedProduct.id] || selectedProduct.item || selectedProduct.name);
+    var pinFs = 12.5;
+    ctx.font = '800 ' + pinFs + 'px Arial';
+    while(pinFs > 10 && ctx.measureText(pinTxt).width + 22 > W*0.54){
+      pinFs -= 0.5; ctx.font = '800 ' + pinFs + 'px Arial';
+    }
+    var pinW = Math.min(W*0.54, ctx.measureText(pinTxt).width + 22);
+    var pinH = 26, tipH = 9;
+    var tipX = Math.max(pinW/2+4, Math.min(W-pinW/2-4, cx));
+    var tipY = headY - Math.max(14, pw*0.2);       // ponta logo acima da cabeça
+    var pinY = tipY - tipH - pinH/2 + Math.sin(elapsed*4 + (spr.data.bob||0))*1.5;
+    pinY = Math.max(pinH/2 + 6, pinY);
+    // bem perto (cliente grande na tela) o pin apaga: não cobre o motoqueiro
+    var pinAlpha = pw > W*0.42 ? Math.max(0, 1 - (pw - W*0.42)/(W*0.22)) : 1;
+    if(pinAlpha > 0.02){
+      ctx.save(); ctx.globalAlpha = pinAlpha;
+      // sombra leve
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      roundRect(tipX-pinW/2, pinY-pinH/2+2, pinW, pinH, pinH/2); ctx.fill();
+      // pontinha do pin apontando pro cliente
       ctx.fillStyle = '#dc2626';
-      roundRect(destX-labelW/2, pinY-h*0.38, labelW, labelH, labelH*0.32); ctx.fill();
-      ctx.strokeStyle = '#ffd60a'; ctx.lineWidth = Math.max(1.5,w*0.025); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(destX-labelW*0.09, pinY-h*0.38+labelH);
-      ctx.lineTo(destX+labelW*0.09, pinY-h*0.38+labelH); ctx.lineTo(destX, pinY-h*0.38+labelH*1.45);
-      ctx.closePath(); ctx.fillStyle = '#dc2626'; ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.font = '900 ' + Math.max(11,w*0.2*pulseD) + 'px Arial';
-      ctx.fillText('📍 CLIENTE', destX, pinY-h*0.38+labelH/2);
+      ctx.beginPath();
+      ctx.moveTo(tipX-7, pinY+pinH/2-2); ctx.lineTo(tipX+7, pinY+pinH/2-2);
+      ctx.lineTo(cx, tipY); ctx.closePath(); ctx.fill();
+      // cápsula branca arredondada com borda vermelha (cara de pin de mapa)
+      ctx.fillStyle = 'rgba(255,255,255,0.97)';
+      roundRect(tipX-pinW/2, pinY-pinH/2, pinW, pinH, pinH/2); ctx.fill();
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#431407'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.font = '800 ' + pinFs + 'px Arial';
+      ctx.fillText(pinTxt, tipX, pinY+1);
+      ctx.restore();
     }
   }
   else if(type === 'maximus'){
@@ -3015,15 +4027,15 @@ async function mxTrySubmitPending(){
   var pending = mxRead(MX_PENDING_KEY, null), id = mxIdentity();
   if(!pending || !id || mxBusy) return;
   mxBusy = true;
-  $('rankStatus').textContent = '🛵 Registrando teu turno no ranking…';
+  $('rankStatus').textContent = '🛵 Registrando tua noite no ranking…';
   try{
     var out = await mxSubmitShift(pending, id);
     try{ localStorage.removeItem(MX_PENDING_KEY); }catch(e){}
     $('rankRetryWrap').classList.add('hidden');
     mxRenderBoth(out.board);
     $('rankStatus').textContent = out.duplicate
-      ? '✅ Esse turno já estava registrado no ranking.'
-      : '✅ Registrado na hora! ' + fmtBRL(pending.earnings) + ' no turno • 👑 hoje: '
+      ? '✅ Essa noite já estava registrada no ranking.'
+      : '✅ Registrado na hora! ' + fmtBRL(pending.earnings) + ' na noite • 👑 hoje: '
         + fmtBRL(out.dayTotal) + (out.dayPosition ? ' (' + out.dayPosition + 'º)' : '')
         + ' • 🏆 semana: ' + fmtBRL(out.weekTotal)
         + (out.weekPosition ? ' (' + out.weekPosition + 'º)' : '');
@@ -3032,12 +4044,13 @@ async function mxTrySubmitPending(){
     $('rankRetryWrap').classList.remove('hidden');
   }finally{ mxBusy = false; }
 }
-/* chamado pelo endGame: guarda o turno e registra na hora (se já cadastrado) */
-function maximusRankOnShiftEnd(){
-  if(deliveries > 0 && earnings > 0){
+/* chamado só no fechamento do caixa: guarda a noite e registra na hora */
+function maximusRankOnShiftEnd(){ // só no fechamento do caixa: total das 3 saídas
+  var tot = night || { earnings:earnings, deliveries:deliveries, tips:tips };
+  if(tot.deliveries > 0 && tot.earnings > 0){
     mxWrite(MX_PENDING_KEY, { resultId: 'mx-' + Date.now().toString(36) + '-'
       + Math.random().toString(36).slice(2, 9),
-      earnings: earnings, deliveries: deliveries, tips: tips, at: Date.now() });
+      earnings: tot.earnings, deliveries: tot.deliveries, tips: tot.tips, at: Date.now() });
   }
   var id = mxIdentity();
   $('rankForm').classList.toggle('hidden', !!id);
@@ -3098,6 +4111,8 @@ $('btnTrophy').addEventListener('click', async function(e){
 });
 $('btnRankClose').addEventListener('click', function(){ $('rankOverlay').classList.add('hidden'); });
 /* gancho de teste automatizado (lógica pura + backend) */
+window.__maximusNight = { get:function(){ return night; }, totalSaidas:TOTAL_SAIDAS,
+  startGame:startGame, startSaida:startSaida, nextSaida:nextSaida, endGame:endGame };
 window.__maximusRanking = { dayKey: mxDayKey, weekStart: mxWeekStart, closeBoards: mxCloseBoards, applyShift: mxApplyShift,
   validateShift: mxValidateShift, getBoard: mxGetBoard, register: mxRegister, submitShift: mxSubmitShift,
   playerKey: mxPlayerKey };
