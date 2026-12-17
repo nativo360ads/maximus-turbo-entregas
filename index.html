@@ -446,9 +446,13 @@
   #weekHero .whTotal{color:#ffd60a;font-size:clamp(24px,6.6vw,31px);font-weight:1000;line-height:1.1}
   #weekHero .whSub{color:#ffe8c2;font-size:13px;font-weight:800;margin-top:1px}
   #gameover .rankBoards{margin-top:10px;gap:10px}
-  #gameover #rankPanel h3{font-size:12px;letter-spacing:1.6px;text-align:center;color:#ffe8c2}
-  #gameover .rankList li{padding:4px 8px;font-size:13.5px}
-  #gameover .rankList li.leader{font-size:14.5px}
+  #gameover .rankBoard{background:rgba(255,255,255,.05);border:1px solid rgba(255,183,3,.35);border-radius:14px;padding:8px 8px 7px;min-width:0}
+  #gameover #rankPanel h3{font-size:12.5px;letter-spacing:1.2px;text-align:center;color:#ffd60a;margin-bottom:6px}
+  #gameover .rankList{display:flex;flex-direction:column;gap:5px}
+  #gameover .rankList li{padding:5px 8px;font-size:13px;line-height:1.15;border-radius:10px;background:rgba(255,255,255,.07);opacity:.92}
+  #gameover .rankList li.leader{padding:10px 9px;font-size:17.5px;background:linear-gradient(180deg,rgba(255,214,10,.42),rgba(249,115,22,.34));outline:2px solid #ffd60a;box-shadow:0 0 18px rgba(255,183,3,.35);opacity:1}
+  #gameover .rankList .rname{font-weight:900}
+  #gameover .rankList .rtotal{font-weight:1000}
   @media (max-height:760px){
     #gameover #nightSummary{margin-top:8px;padding:10px 14px 8px}
     #nightHero b{font-size:clamp(33px,9.5vw,42px)}
@@ -467,8 +471,12 @@
     #weekHero .whName{font-size:clamp(21px,6vw,26px)}
     #weekHero .whTotal{font-size:clamp(19px,5.4vw,23px)}
     #weekHero .whSub{font-size:12px}
-    #gameover .rankBoards{margin-top:7px}
-    #gameover .rankList li{padding:2.5px 7px;font-size:12.5px}
+    #gameover .rankBoards{margin-top:7px;gap:7px}
+    #gameover .rankBoard{padding:6px 6px 5px}
+    #gameover #rankPanel h3{font-size:11px;margin-bottom:4px}
+    #gameover .rankList{gap:3px}
+    #gameover .rankList li{padding:3px 6px;font-size:12px}
+    #gameover .rankList li.leader{padding:7px 7px;font-size:15px}
   }
 </style>
 </head>
@@ -585,11 +593,11 @@
     </div>
     <div class="rankBoards">
       <div class="rankBoard">
-        <h3>👑 HOJE</h3>
+        <h3>👑 TOP 3 DA NOITE</h3>
         <ol class="rankList" id="rankDayList"></ol>
       </div>
       <div class="rankBoard">
-        <h3>🏆 SEMANA</h3>
+        <h3>🏆 TOP 3 DA SEMANA</h3>
         <ol class="rankList" id="rankWeekList"></ol>
       </div>
     </div>
@@ -4036,7 +4044,8 @@ function mxRenderBoard(listEl, board, kind, limit){
     + (kind === 'day' ? 'Ninguém faturou ainda hoje. Seja o Entregador da Noite! 👑'
                       : 'Ninguém faturou ainda esta semana. Seja o primeiro! 🛵') + '</span></li>'; return; }
   listEl.innerHTML = top.map(function(e, i){
-    var mark = i === 0 ? (kind === 'day' ? '👑 ' : '🏆 ') : (i + 1) + 'º ';
+    var medals = ['🥇 ', '🥈 ', '🥉 '];
+    var mark = medals[i] || ((i + 1) + 'º ');
     var cls = (i === 0 ? 'leader' : '') + (id && e.key === id.playerKey ? ' me' : '');
     return '<li' + (cls ? ' class="' + cls.trim() + '"' : '') + '><span class="rname">'
       + mark + e.name.replace(/[<>&]/g, '') + '</span>'
