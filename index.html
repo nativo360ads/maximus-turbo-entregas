@@ -417,6 +417,59 @@
   .menubtn{display:inline-block;background:rgba(12,6,26,.65);color:#fff;text-decoration:none;border:2px solid rgba(255,183,3,.8);border-radius:16px;padding:12px 22px;font-size:min(5vw,21px);font-weight:900;backdrop-filter:blur(3px)}
   .menubtn:active{transform:translateY(2px)}
   @media (max-height:760px){.menuOrderRow{margin-top:14px}.menubtn{padding:10px 18px}#productGrid .prodCard{padding:7px 5px 6px}#productGrid .prodCard.selected .prodName{font-size:18px}}
+
+  /* Resumo da Noite CLEAN (Sales 17/12, print 11:20: "muita informação
+     junta"): hierarquia em 3 olhares — 1) faturamento da noite gigante,
+     2) Entregador da Semana em bloco-herói (quem é + quanto faturou),
+     3) quadros enxutos. Detalhe repetido sai da tela. */
+  #gameover #endReason{font-size:clamp(26px,7vw,34px)}
+  #gameover #nightTitle{margin-top:1px;font-size:clamp(19px,5.2vw,25px)}
+  #gameover #nightTitle.small{font-size:clamp(13.5px,3.8vw,16px);color:#ffe8c2}
+  #gameover #summaryProduct{margin-top:5px;font-size:12.5px;font-weight:900;letter-spacing:1.6px;color:#ffd60a;background:rgba(12,6,26,.55);border:1px solid rgba(255,183,3,.45);border-radius:999px;padding:3px 14px}
+  #gameover #nightSummary{margin-top:10px;padding:12px 16px 10px}
+  #gameover #nightSummary h3{font-size:12px;letter-spacing:2.4px;margin-bottom:2px;color:#ffe8c2}
+  #nightHero{text-align:center}
+  #nightHero small{display:block;color:#bbf7d0;font-size:11px;font-weight:900;letter-spacing:2px}
+  #nightHero b{display:block;color:#ffd60a;font-size:clamp(38px,11vw,50px);font-weight:1000;line-height:1.05;text-shadow:0 3px 0 #9a3412,0 10px 26px rgba(0,0,0,.6)}
+  #gameover #nightGrid{grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;padding-top:9px;border-top:1px dashed rgba(255,255,255,.28)}
+  #gameover .nightStat small{font-size:10px;letter-spacing:1px;color:#bbf7d0}
+  #gameover .nightStat b{font-size:clamp(19px,5.4vw,25px)}
+  #gameover #nightExtra{margin-top:8px;font-size:12px;color:rgba(255,232,194,.82);font-weight:700}
+  #gameover #recordLine{margin-top:7px;font-size:14.5px}
+  #gameover #recordLine:empty{display:none}
+  #gameover #rankPanel{margin-top:10px;padding:12px 14px 10px}
+  #gameover .rankStatus{text-align:center;font-size:13.5px;font-weight:900;color:#7CFC9A}
+  #gameover .rankStatus:empty{display:none}
+  #weekHero{margin-top:8px;text-align:center;background:linear-gradient(180deg,rgba(255,183,3,.30),rgba(249,115,22,.20));border:2px solid #ffd60a;border-radius:16px;padding:10px 12px 9px;box-shadow:0 0 26px rgba(255,183,3,.35)}
+  #weekHero .whLabel{color:#ffd60a;font-size:12px;font-weight:1000;letter-spacing:2.2px}
+  #weekHero .whName{color:#fff;font-size:clamp(27px,7.6vw,36px);font-weight:1000;font-style:italic;line-height:1.08;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 3px 0 #9a3412,0 8px 22px rgba(0,0,0,.65)}
+  #weekHero .whTotal{color:#ffd60a;font-size:clamp(24px,6.6vw,31px);font-weight:1000;line-height:1.1}
+  #weekHero .whSub{color:#ffe8c2;font-size:13px;font-weight:800;margin-top:1px}
+  #gameover .rankBoards{margin-top:10px;gap:10px}
+  #gameover #rankPanel h3{font-size:12px;letter-spacing:1.6px;text-align:center;color:#ffe8c2}
+  #gameover .rankList li{padding:4px 8px;font-size:13.5px}
+  #gameover .rankList li.leader{font-size:14.5px}
+  @media (max-height:760px){
+    #gameover #nightSummary{margin-top:8px;padding:10px 14px 8px}
+    #nightHero b{font-size:clamp(33px,9.5vw,42px)}
+    #gameover #rankPanel{margin-top:8px;padding:10px 12px 8px}
+    #weekHero{padding:8px 10px 7px}
+    #weekHero .whName{font-size:clamp(24px,6.8vw,31px)}
+    #weekHero .whTotal{font-size:clamp(21px,6vw,27px)}
+  }
+  @media (max-height:660px){
+    #gameover #endReason{font-size:clamp(22px,6vw,27px)}
+    #gameover #nightTitle{font-size:clamp(16px,4.6vw,20px)}
+    #gameover #summaryProduct{display:none}
+    #nightHero b{font-size:clamp(29px,8.6vw,36px)}
+    #gameover .nightStat b{font-size:clamp(16px,4.8vw,20px)}
+    #gameover #nightExtra{display:none}
+    #weekHero .whName{font-size:clamp(21px,6vw,26px)}
+    #weekHero .whTotal{font-size:clamp(19px,5.4vw,23px)}
+    #weekHero .whSub{font-size:12px}
+    #gameover .rankBoards{margin-top:7px}
+    #gameover .rankList li{padding:2.5px 7px;font-size:12.5px}
+  }
 </style>
 </head>
 <body>
@@ -512,18 +565,24 @@
   <div id="summaryProduct"></div>
   <a class="orderbtn maximusOrderLink" id="btnOrderEnd" href="#" target="_blank" rel="noopener">🛵 Pedir agora na Maximus</a>
   <div id="nightSummary">
-    <h3>🧾 FECHAMENTO DO CAIXA — RESUMO DA NOITE</h3>
+    <h3>🧾 RESUMO DA NOITE</h3>
+    <div id="nightHero"><small>💰 FATURAMENTO DA NOITE</small><b id="finalScore">R$ 0,00</b></div>
     <div id="nightGrid">
       <div class="nightStat"><small>🛵 ENTREGAS</small><b id="statDeliveries">0</b></div>
       <div class="nightStat"><small>🔥 QUENTES</small><b class="gold" id="statHot">0</b></div>
       <div class="nightStat"><small>💸 GORJETAS</small><b class="green" id="statTips">R$ 0,00</b></div>
-      <div class="nightStat"><small>🏆 FATURAMENTO</small><b class="gold" id="finalScore">R$ 0,00</b></div>
     </div>
     <div id="nightExtra"></div>
   </div>
-  <div id="recordLine">🏅 Recorde de faturamento: R$ 0,00</div>
+  <div id="recordLine"></div>
   <div id="rankPanel">
-    <div class="rankStatus" id="rankStatus">Carregando os quadros…</div>
+    <div class="rankStatus" id="rankStatus" aria-live="polite">Carregando os quadros…</div>
+    <div id="weekHero" aria-live="polite">
+      <div class="whLabel">🏆 ENTREGADOR DA SEMANA</div>
+      <div class="whName" id="weekHeroName">Carregando…</div>
+      <div class="whTotal" id="weekHeroTotal"></div>
+      <div class="whSub" id="weekHeroSub">buscando o líder da semana</div>
+    </div>
     <div class="rankBoards">
       <div class="rankBoard">
         <h3>👑 HOJE</h3>
@@ -1627,16 +1686,14 @@ function fillCaixa(reason, shiftEnd){ // fechamento do caixa: total das 3 saída
   $('statHot').textContent = night.hot;
   $('statTips').textContent = fmtBRL(night.tips);
   $('finalScore').textContent = fmtBRL(night.earnings);
+  // clean: recorde só aparece quando é NOVO (senão é ruído na tela)
   $('recordLine').innerHTML = newRecord
-    ? '<span class="newRecord">🏅 NOVO RECORDE DE FATURAMENTO: ' + fmtBRL(best) + '!</span>'
-    : '🏅 Recorde de faturamento: ' + fmtBRL(best);
-  var saidasTxt = night.saidas.map(function(x){
-    return 'Saída ' + x.n + ': <b>' + fmtBRL(x.earnings) + '</b> (' + x.deliveries + ')';
-  }).join(' • ');
-  $('nightExtra').innerHTML = saidasTxt +
-    '<br>🔥 <b>' + night.hot + '</b> • 😋 <b>' + night.morno + '</b> • 🥶 <b>' + night.frio + '</b>' +
-    ' • 🛣️ <b>' + (night.distance/1000).toFixed(1).replace('.',',') + ' km</b>' +
-    (night.serpent ? ' • 🐍 <b>' + night.serpent + 'x</b>' : '');
+    ? '<span class="newRecord">🏅 NOVO RECORDE DE FATURAMENTO!</span>' : '';
+  // clean: uma linha só com as saídas (quentes/gorjetas já estão acima)
+  $('nightExtra').innerHTML = night.saidas.length
+    ? 'Saídas: ' + night.saidas.map(function(x){
+        return '<b>' + fmtBRL(x.earnings) + '</b>'; }).join(' &nbsp;•&nbsp; ')
+    : '';
 }
 function endGame(reason, shiftEnd){ // fim de UMA saída (não da noite, salvo a 3ª)
   if(state !== 'playing') return; // tempo + polícia no mesmo frame: conta uma vez só
@@ -3971,10 +4028,10 @@ async function mxSubmitShift(pending, identity, now){
 }
 /* ---- tela: quadro, status honesto, cadastro uma vez só ---- */
 function mxIdentity(){ return mxRead(MX_ID_KEY, null); }
-function mxRenderBoard(listEl, board, kind){
+function mxRenderBoard(listEl, board, kind, limit){
   var id = mxIdentity();
   var section = board ? board[kind] : null;
-  var top = mxSortTop((section && section.top) || []).slice(0, 5);
+  var top = mxSortTop((section && section.top) || []).slice(0, limit || 5);
   if(!top.length){ listEl.innerHTML = '<li><span class="rname">'
     + (kind === 'day' ? 'Ninguém faturou ainda hoje. Seja o Entregador da Noite! 👑'
                       : 'Ninguém faturou ainda esta semana. Seja o primeiro! 🛵') + '</span></li>'; return; }
@@ -3986,9 +4043,36 @@ function mxRenderBoard(listEl, board, kind){
       + '<span class="rtotal">' + fmtBRL(e.total) + '</span></li>';
   }).join('');
 }
+/* herói do fechamento: quem é o Entregador da Semana e quanto faturou */
+function mxRenderWeekHero(board){
+  var hero = $('weekHero'); if(!hero) return;
+  hero.classList.remove('hidden');
+  var leader = board ? mxSortTop((board.week && board.week.top) || [])[0] : null;
+  if(!leader){
+    $('weekHeroName').textContent = 'Ainda ninguém';
+    $('weekHeroTotal').textContent = '';
+    $('weekHeroSub').textContent = 'Seja o primeiro Entregador da Semana! 🛵';
+    return;
+  }
+  var id = mxIdentity();
+  var mine = !!(id && leader.key === id.playerKey);
+  var pos = mxMyPosition(board, 'week');
+  $('weekHeroName').textContent = leader.name;
+  $('weekHeroTotal').textContent = fmtBRL(leader.total);
+  $('weekHeroSub').textContent = 'faturados na semana'
+    + (mine ? ' — é você! 👑' : (pos ? ' • você está em ' + pos + 'º' : ''));
+}
+function mxWeekHeroLoading(){
+  var hero = $('weekHero'); if(!hero) return;
+  hero.classList.remove('hidden');
+  $('weekHeroName').textContent = 'Carregando…';
+  $('weekHeroTotal').textContent = '';
+  $('weekHeroSub').textContent = 'buscando o líder da semana';
+}
 function mxRenderBoth(board){
-  mxRenderBoard($('rankDayList'), board, 'day');
-  mxRenderBoard($('rankWeekList'), board, 'week');
+  mxRenderWeekHero(board);
+  mxRenderBoard($('rankDayList'), board, 'day', 3);
+  mxRenderBoard($('rankWeekList'), board, 'week', 3);
 }
 function mxMyPosition(board, kind){
   var id = mxIdentity(); if(!id || !board || !board[kind]) return 0;
@@ -4007,16 +4091,13 @@ async function mxRefreshPanel(){
   try{
     var board = await mxGetBoard();
     mxRenderBoth(board);
-    var dp = mxMyPosition(board, 'day'), wp = mxMyPosition(board, 'week'), id = mxIdentity();
-    var dl = mxSortTop(board.day.top || [])[0], wl = mxSortTop(board.week.top || [])[0];
-    status.textContent = dl
-      ? '👑 Hoje: ' + dl.name + ' ' + fmtBRL(dl.total) + (dp ? ' (tu: ' + dp + 'º)' : '')
-        + (wl ? ' • 🏆 Semana: ' + wl.name + ' ' + fmtBRL(wl.total) + (wp ? ' (tu: ' + wp + 'º)' : '') : '')
-      : 'Quadros abertos: o primeiro turno já entra hoje e na semana!';
+    var id = mxIdentity();
+    status.textContent = id ? '' : 'Entra no ranking pra registrar tua noite 👇'; // clean: herói+quadros falam por si
     $('rankForm').classList.toggle('hidden', !!id);
     return board;
   }catch(e){
     status.textContent = mxFriendlyError(e);
+    $('weekHero').classList.add('hidden');
     $('rankDayList').innerHTML = ''; $('rankWeekList').innerHTML = '';
     $('rankForm').classList.toggle('hidden', !!mxIdentity());
     $('rankRetryWrap').classList.toggle('hidden', !mxRead(MX_PENDING_KEY, null));
@@ -4027,20 +4108,19 @@ async function mxTrySubmitPending(){
   var pending = mxRead(MX_PENDING_KEY, null), id = mxIdentity();
   if(!pending || !id || mxBusy) return;
   mxBusy = true;
-  $('rankStatus').textContent = '🛵 Registrando tua noite no ranking…';
+  $('rankStatus').textContent = '🛵 Registrando tua noite…';
+  mxWeekHeroLoading();
   try{
     var out = await mxSubmitShift(pending, id);
     try{ localStorage.removeItem(MX_PENDING_KEY); }catch(e){}
     $('rankRetryWrap').classList.add('hidden');
     mxRenderBoth(out.board);
     $('rankStatus').textContent = out.duplicate
-      ? '✅ Essa noite já estava registrada no ranking.'
-      : '✅ Registrado na hora! ' + fmtBRL(pending.earnings) + ' na noite • 👑 hoje: '
-        + fmtBRL(out.dayTotal) + (out.dayPosition ? ' (' + out.dayPosition + 'º)' : '')
-        + ' • 🏆 semana: ' + fmtBRL(out.weekTotal)
-        + (out.weekPosition ? ' (' + out.weekPosition + 'º)' : '');
+      ? '✅ Noite já registrada no ranking.'
+      : '✅ Registrado na hora!';
   }catch(e){
     $('rankStatus').textContent = mxFriendlyError(e);
+    $('weekHero').classList.add('hidden');
     $('rankRetryWrap').classList.remove('hidden');
   }finally{ mxBusy = false; }
 }
@@ -4053,6 +4133,7 @@ function maximusRankOnShiftEnd(){ // só no fechamento do caixa: total das 3 sa�
       earnings: tot.earnings, deliveries: tot.deliveries, tips: tot.tips, at: Date.now() });
   }
   var id = mxIdentity();
+  mxWeekHeroLoading();
   $('rankForm').classList.toggle('hidden', !!id);
   $('rankRetryWrap').classList.add('hidden');
   if(id && mxRead(MX_PENDING_KEY, null)) mxTrySubmitPending();
@@ -4070,6 +4151,7 @@ $('btnRankJoin').addEventListener('click', async function(){
     else await mxRefreshPanel();
   }catch(e){
     mxBusy = false;
+    $('weekHero').classList.add('hidden');
     $('rankStatus').textContent = /PERMISSION_DENIED|403/.test(e.message || '')
       ? mxFriendlyError(e) : '⚠️ ' + ((e && e.message) || e);
     $('rankRetryWrap').classList.toggle('hidden', !mxRead(MX_PENDING_KEY, null));
